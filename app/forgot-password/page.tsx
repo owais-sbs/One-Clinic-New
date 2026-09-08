@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PortalBrand } from "@/components/brand/portal-brand";
+import { ArrowRight } from "lucide-react";
 
 type Step = "email" | "otp" | "password";
 
@@ -93,30 +95,31 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f6f7] flex items-center justify-center p-4 sm:p-8 font-sans">
-      <div className="w-full max-w-md bg-white rounded-[20px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-10 sm:p-14">
-        <div className="flex items-center gap-2.5 mb-10">
-          <img src="/oneclinic.png" alt="OneClinic Logo" className="h-10 w-auto" />
+    <div className="min-h-screen portal-bg flex items-center justify-center p-4 sm:p-8 font-sans">
+      <div className="absolute inset-0 portal-bg-overlay pointer-events-none" />
+
+      <div className="relative z-10 w-full max-w-md portal-card p-10 sm:p-14 animate-portal-fade-up !transform-none hover:!transform-none bg-white/95">
+        <div className="mb-10">
+          <PortalBrand logoHeight={120} />
         </div>
 
         <div className="mb-8">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 mb-2">
+          <h1 className="text-2xl font-bold tracking-tight text-text-primary mb-2">
             {stepTitles[step].title}
           </h1>
-          <p className="text-[14px] text-slate-500">{stepTitles[step].subtitle}</p>
+          <p className="text-[14px] text-text-secondary">{stepTitles[step].subtitle}</p>
         </div>
 
-        {/* Step indicator */}
         <div className="flex gap-2 mb-8">
           {(["email", "otp", "password"] as Step[]).map((s, i) => (
             <div
               key={s}
-              className={`h-1 flex-1 rounded-full transition-colors ${
+              className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
                 step === s
-                  ? "bg-emerald-500"
+                  ? "bg-primary"
                   : i < ["email", "otp", "password"].indexOf(step)
-                  ? "bg-emerald-200"
-                  : "bg-slate-100"
+                  ? "bg-primary/40"
+                  : "bg-muted"
               }`}
             />
           ))}
@@ -128,7 +131,7 @@ export default function ForgotPasswordPage() {
           </div>
         )}
         {success && (
-          <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
+          <div className="mb-4 p-3 rounded-xl bg-primary-light border border-primary/20 text-primary text-sm">
             {success}
           </div>
         )}
@@ -136,7 +139,7 @@ export default function ForgotPasswordPage() {
         {step === "email" && (
           <form onSubmit={handleSendOtp} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-slate-700 font-medium text-[14px]">Email</Label>
+              <Label htmlFor="email" className="text-text-primary font-medium text-[14px]">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -144,15 +147,16 @@ export default function ForgotPasswordPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder="Enter your email"
-                className="h-12 rounded-xl bg-slate-50/50 border-slate-200 focus-visible:ring-emerald-500/20 focus-visible:border-emerald-500 transition-all text-[15px]"
+                className="h-12 rounded-xl bg-muted/40 border-border focus-visible:ring-primary/20 focus-visible:border-primary transition-all text-[15px]"
               />
             </div>
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-[15px] disabled:opacity-50"
+              className="portal-pill-btn w-full h-12 rounded-full bg-[#1e293b] hover:bg-[#0f172a] text-white font-semibold text-[15px] disabled:opacity-50"
             >
               {loading ? "Sending OTP..." : "Send OTP"}
+              {!loading && <ArrowRight className="portal-arrow h-4 w-4" />}
             </Button>
           </form>
         )}
@@ -160,7 +164,7 @@ export default function ForgotPasswordPage() {
         {step === "otp" && (
           <form onSubmit={handleVerifyOtp} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="otp" className="text-slate-700 font-medium text-[14px]">6-Digit OTP</Label>
+              <Label htmlFor="otp" className="text-text-primary font-medium text-[14px]">6-Digit OTP</Label>
               <Input
                 id="otp"
                 type="text"
@@ -170,20 +174,20 @@ export default function ForgotPasswordPage() {
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                 required
                 placeholder="Enter OTP"
-                className="h-12 rounded-xl bg-slate-50/50 border-slate-200 focus-visible:ring-emerald-500/20 focus-visible:border-emerald-500 transition-all text-[15px] tracking-widest text-center"
+                className="h-12 rounded-xl bg-muted/40 border-border focus-visible:ring-primary/20 focus-visible:border-primary transition-all text-[15px] tracking-widest text-center"
               />
             </div>
             <Button
               type="submit"
               disabled={loading || otp.length !== 6}
-              className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-[15px] disabled:opacity-50"
+              className="portal-pill-btn w-full h-12 rounded-full bg-[#1e293b] hover:bg-[#0f172a] text-white font-semibold text-[15px] disabled:opacity-50"
             >
               {loading ? "Verifying..." : "Verify OTP"}
             </Button>
             <button
               type="button"
               onClick={() => { setStep("email"); setOtp(""); setError(""); setSuccess(""); }}
-              className="w-full text-sm text-slate-500 hover:text-slate-700 transition-colors"
+              className="w-full text-sm text-text-muted hover:text-text-primary transition-colors"
             >
               Resend OTP
             </button>
@@ -193,7 +197,7 @@ export default function ForgotPasswordPage() {
         {step === "password" && (
           <form onSubmit={handleResetPassword} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="newPassword" className="text-slate-700 font-medium text-[14px]">New Password</Label>
+              <Label htmlFor="newPassword" className="text-text-primary font-medium text-[14px]">New Password</Label>
               <Input
                 id="newPassword"
                 type="password"
@@ -201,11 +205,11 @@ export default function ForgotPasswordPage() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
                 placeholder="Enter new password"
-                className="h-12 rounded-xl bg-slate-50/50 border-slate-200 focus-visible:ring-emerald-500/20 focus-visible:border-emerald-500 transition-all text-[15px]"
+                className="h-12 rounded-xl bg-muted/40 border-border focus-visible:ring-primary/20 focus-visible:border-primary transition-all text-[15px]"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword" className="text-slate-700 font-medium text-[14px]">Confirm Password</Label>
+              <Label htmlFor="confirmPassword" className="text-text-primary font-medium text-[14px]">Confirm Password</Label>
               <Input
                 id="confirmPassword"
                 type="password"
@@ -213,22 +217,23 @@ export default function ForgotPasswordPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 placeholder="Confirm new password"
-                className="h-12 rounded-xl bg-slate-50/50 border-slate-200 focus-visible:ring-emerald-500/20 focus-visible:border-emerald-500 transition-all text-[15px]"
+                className="h-12 rounded-xl bg-muted/40 border-border focus-visible:ring-primary/20 focus-visible:border-primary transition-all text-[15px]"
               />
             </div>
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-[15px] disabled:opacity-50"
+              className="portal-pill-btn w-full h-12 rounded-full bg-[#1e293b] hover:bg-[#0f172a] text-white font-semibold text-[15px] disabled:opacity-50"
             >
               {loading ? "Resetting..." : "Reset Password"}
+              {!loading && <ArrowRight className="portal-arrow h-4 w-4" />}
             </Button>
           </form>
         )}
 
-        <p className="mt-8 text-center text-sm text-slate-500">
+        <p className="mt-8 text-center text-sm text-text-muted">
           Remember your password?{" "}
-          <a href="/login" className="text-emerald-600 hover:text-emerald-700 font-medium transition-colors">
+          <a href="/login" className="text-primary hover:text-primary-hover font-medium transition-colors">
             Sign in
           </a>
         </p>

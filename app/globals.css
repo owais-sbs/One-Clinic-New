@@ -138,3 +138,297 @@
   width: 100%;
   min-width: 0;
 }
+
+/* ── Portal UI utilities ── */
+.portal-bg-fixed {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/background.png");
+  background-size: cover;
+  background-position: center left;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.portal-bg-overlay-fixed {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(235, 245, 255, 0.75) 50%,
+    rgba(255, 255, 255, 0.88) 100%
+  );
+  pointer-events: none;
+}
+
+.portal-bg {
+  background-image: url("/background.png");
+  background-size: cover;
+  background-position: center left;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.kpi-stat-card {
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+}
+
+.portal-choice-card {
+  border-radius: 1.75rem;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 8px 32px -8px rgba(15, 23, 42, 0.07);
+  backdrop-filter: blur(12px);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.portal-choice-card:hover {
+  box-shadow: 0 16px 48px -12px rgba(15, 23, 42, 0.11);
+  transform: translateY(-3px);
+}
+
+.portal-card-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: background 0.25s ease;
+}
+
+.portal-choice-card:hover .portal-card-btn-primary {
+  background: #020617;
+}
+
+.portal-card-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.4375rem 1rem;
+  border-radius: 9999px;
+  border: 1.5px solid #2563eb;
+  background: #fff;
+  color: #2563eb;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: background 0.25s ease;
+}
+
+.portal-choice-card:hover .portal-card-btn-outline {
+  background: #eff6ff;
+}
+
+.portal-bg-overlay {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(235, 245, 255, 0.75) 50%,
+    rgba(255, 255, 255, 0.88) 100%
+  );
+}
+
+.portal-card {
+  border-radius: 1.75rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow:
+    0 4px 24px -4px rgba(15, 23, 42, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  backdrop-filter: blur(12px);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.portal-card:hover {
+  box-shadow:
+    0 12px 40px -8px rgba(15, 23, 42, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  transform: translateY(-2px);
+}
+
+.portal-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.portal-pill-btn:hover .portal-arrow {
+  transform: translateX(4px);
+}
+
+.portal-arrow {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.portal-stat-card {
+  animation: portal-fade-up 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes portal-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes portal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-portal-fade-in {
+  animation: portal-fade-in 0.6s ease-out both;
+}
+
+.animate-portal-fade-up {
+  animation: portal-fade-up 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.sidebar-nav-active {
+  background: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+}
+
+.sidebar-nav-active svg {
+  color: #ffffff !important;
+}
+
+.sidebar-nav-item {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Admin & Doctor portal — black accent theme (not teal/green) */
+.staff-portal {
+  --primary: #0f172a;
+  --primary-hover: #020617;
+  --primary-light: #f1f5f9;
+  --primary-foreground: #ffffff;
+  --ring: #0f172a;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --sidebar-primary: #0f172a;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-accent-foreground: #0f172a;
+}
+
+.staff-portal .bg-primary {
+  background-color: #0f172a;
+}
+
+.staff-portal .hover\:bg-primary\/90:hover,
+.staff-portal .hover\:bg-primary-hover:hover {
+  background-color: #020617;
+}
+
+.staff-portal .text-primary {
+  color: #0f172a;
+}
+
+.staff-portal .bg-primary\/10 {
+  background-color: rgb(15 23 42 / 0.08);
+}
+
+.staff-portal .bg-primary-light {
+  background-color: #f1f5f9;
+}
+
+.staff-portal .border-primary\/20,
+.staff-portal .border-primary\/30 {
+  border-color: rgb(15 23 42 / 0.15);
+}
+
+.staff-portal .focus-visible\:ring-primary\/30:focus-visible {
+  --tw-ring-color: rgb(15 23 42 / 0.2);
+}
+
+.staff-portal .bg-teal-500,
+.staff-portal .bg-teal-600,
+.staff-portal .bg-teal-700,
+.staff-portal .hover\:bg-teal-600:hover,
+.staff-portal .hover\:bg-teal-700:hover {
+  background-color: #0f172a !important;
+}
+
+.staff-portal .bg-teal-100,
+.staff-portal .hover\:bg-teal-50:hover {
+  background-color: #f1f5f9 !important;
+}
+
+.staff-portal .text-teal-500,
+.staff-portal .text-teal-600,
+.staff-portal .text-teal-700,
+.staff-portal .text-teal-800 {
+  color: #0f172a !important;
+}
+
+.staff-portal .border-teal-200,
+.staff-portal .border-teal-600 {
+  border-color: #cbd5e1 !important;
+}
+
+.staff-portal .text-emerald-600,
+.staff-portal .bg-emerald-100,
+.staff-portal .text-emerald-700 {
+  color: #0f172a;
+}
+
+.staff-portal .accent-teal-600 {
+  accent-color: #0f172a;
+}
+
+.staff-portal .focus\:ring-teal-500:focus {
+  --tw-ring-color: rgb(15 23 42 / 0.25);
+}
+
+/* Responsive tables in staff portals */
+.staff-portal table {
+  min-width: 100%;
+}
+
+.staff-portal .overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-portal-fade-in,
+  .animate-portal-fade-up,
+  .portal-stat-card {
+    animation: none !important;
+  }
+}

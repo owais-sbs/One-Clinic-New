@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DoctorAppointmentCard } from "@/components/doctor/appointment-card";
-import { CalendarDays, Users, Pill, Clock, RefreshCw, CheckCircle2, CalendarClock } from "lucide-react";
+import { CalendarDays, Users, Pill, Clock, RefreshCw, CheckCircle2, CalendarClock, Sun, ChevronRight } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { formatDisplayTime, formatDateTimeLabel } from "@/lib/booking-reschedule";
+import { DashboardStatCard } from "@/components/ui/dashboard-stat-card";
 
 interface BookingSummary {
   id: number;
@@ -156,122 +156,100 @@ export default function DoctorDashboard() {
   const doctorName = user?.doctor?.name || user?.email || "Doctor";
   const router = useRouter();
 
+  const todayFormatted = new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+  const greeting = (() => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning";
+    if (hour < 17) return "Good Afternoon";
+    return "Good Evening";
+  })();
+
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight text-text-primary">
-          Good morning, {doctorName}
-        </h2>
-        <p className="text-muted-foreground mt-2">
-          Here is an overview of your schedule and patients for today.
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700">
+            <Sun className="h-3.5 w-3.5" />
+            {greeting}
+          </div>
+          <h2 className="text-3xl font-bold tracking-tight text-text-primary">
+            {greeting}, {doctorName}
+          </h2>
+          <p className="text-muted-foreground mt-2">
+            Here is an overview of your schedule and patients for today.
+          </p>
+        </div>
+        <div className="portal-card flex items-center gap-3 px-5 py-3.5 !transform-none hover:!transform-none shrink-0 border border-[#e8eceb] bg-white shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100">
+            <CalendarDays className="h-5 w-5 text-slate-700" />
+          </div>
+          <div>
+            <p className="text-xs font-medium text-text-muted">Today</p>
+            <p className="text-sm font-semibold text-text-primary">{todayFormatted}</p>
+          </div>
+          <ChevronRight className="h-4 w-4 text-text-muted" />
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card
-          className="border-border shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+        <DashboardStatCard
+          title="Appointments Today"
+          value={String(appointmentsToday)}
+          subtitle={
+            <span>
+              <span className="text-success font-medium">{completedToday} completed</span> so far
+            </span>
+          }
+          icon={CalendarDays}
+          iconClassName="text-info"
+          iconBgClassName="bg-slate-100"
           onClick={() => router.push("/doctor/bookings?filter=today")}
-        >
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-text-secondary">
-              Appointments Today
-            </CardTitle>
-            <div className="h-8 w-8 bg-info/10 rounded-lg flex items-center justify-center">
-              <CalendarDays className="h-4 w-4 text-info" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-text-primary">
-              {appointmentsToday}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              <span className="text-success font-medium">
-                {completedToday} completed
-              </span>{" "}
-              so far
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card
-          className="border-border shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+        />
+        <DashboardStatCard
+          title="Upcoming Next"
+          value={formatDisplayTime(nextAppointment?.time) || "No upcoming"}
+          subtitle={nextAppointment?.service || "No upcoming appointments"}
+          icon={Clock}
+          iconClassName="text-slate-700"
+          iconBgClassName="bg-slate-100"
           onClick={() => router.push("/doctor/bookings?filter=upcoming")}
-        >
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-text-secondary">
-              Upcoming Next
-            </CardTitle>
-            <div className="h-8 w-8 bg-warning/10 rounded-lg flex items-center justify-center">
-              <Clock className="h-4 w-4 text-warning" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-text-primary">
-              {formatDisplayTime(nextAppointment?.time) || "No upcoming"}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {nextAppointment?.service || "No upcoming appointments"}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card
-          className="border-border shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+        />
+        <DashboardStatCard
+          title="Total Patients"
+          value={String(totalPatients)}
+          subtitle="Patients under your care"
+          icon={Users}
           onClick={() => router.push("/doctor/patients")}
-        >
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-text-secondary">
-              Total Patients
-            </CardTitle>
-            <div className="h-8 w-8 bg-primary-light rounded-lg flex items-center justify-center">
-              <Users className="h-4 w-4 text-primary" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-text-primary">
-              {totalPatients}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Patients under your care
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card
-          className="border-border shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+        />
+        <DashboardStatCard
+          title="Prescriptions"
+          value={String(totalPrescriptions)}
+          subtitle="Total prescriptions you have uploaded"
+          icon={Pill}
+          iconClassName="text-slate-700"
+          iconBgClassName="bg-slate-100"
           onClick={() => router.push("/doctor/prescriptions")}
-        >
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-text-secondary">
-              Prescriptions
-            </CardTitle>
-            <div className="h-8 w-8 bg-success/10 rounded-lg flex items-center justify-center">
-              <Pill className="h-4 w-4 text-success" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-text-primary">
-              {totalPrescriptions}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Total prescriptions you have uploaded
-            </p>
-          </CardContent>
-        </Card>
+        />
       </div>
 
       <Tabs defaultValue="upcoming" className="w-full">
-        <TabsList className="bg-muted p-1 rounded-lg mb-6">
+        <TabsList className="bg-white border border-[#e8eceb] p-1 rounded-xl mb-6 shadow-sm">
           <TabsTrigger
             value="upcoming"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm rounded-md px-4 py-2 gap-2"
+            className="data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-sm rounded-lg px-4 py-2 gap-2 transition-all duration-300"
           >
             <CalendarDays className="h-4 w-4" />
             Upcoming Appointments
           </TabsTrigger>
           <TabsTrigger
             value="reschedules"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm rounded-md px-4 py-2 gap-2"
+            className="data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-sm rounded-lg px-4 py-2 gap-2 transition-all duration-300"
           >
             <RefreshCw className="h-4 w-4" />
             Reschedule Requests
@@ -285,9 +263,19 @@ export default function DoctorDashboard() {
 
         <TabsContent value="upcoming" className="mt-0 outline-none">
           {upcoming.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 bg-white border border-dashed border-border rounded-xl text-center">
-              <CalendarDays className="h-8 w-8 text-muted-foreground mb-3 opacity-40" />
-              <p className="text-sm text-muted-foreground">No upcoming appointments</p>
+            <div className="portal-card flex flex-col items-center justify-center border border-[#e8eceb] bg-white py-20 text-center !transform-none hover:!transform-none shadow-sm">
+              <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-slate-100">
+                <CalendarDays className="h-10 w-10 text-slate-400" />
+              </div>
+              <p className="text-base font-semibold text-text-primary">No upcoming appointments</p>
+              <p className="mt-1 text-sm text-muted-foreground">You don&apos;t have any appointments scheduled for today.</p>
+              <button
+                onClick={() => router.push("/doctor/calendar")}
+                className="portal-pill-btn mt-6 bg-[#1e293b] px-6 py-2.5 text-sm text-white hover:bg-[#0f172a]"
+              >
+                View Calendar
+                <ChevronRight className="portal-arrow h-4 w-4" />
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

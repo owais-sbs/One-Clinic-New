@@ -16,6 +16,9 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import { DashboardStatCard } from "@/components/ui/dashboard-stat-card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Card,
   CardContent,
@@ -23,8 +26,6 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Users,
   Stethoscope,
@@ -422,7 +423,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Date Range Filter */}
-      <div className="flex flex-wrap items-end gap-3 p-4 bg-muted/40 rounded-lg border border-border">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-[#e8eceb] bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-text-secondary">From Date</label>
           <input
@@ -443,13 +444,13 @@ export default function AdminDashboardPage() {
         </div>
         <button
           onClick={applyDateFilter}
-          className="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors"
+          className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-950 transition-colors shadow-sm"
         >
           Apply
         </button>
         <button
           onClick={resetFilter}
-          className="bg-gray-200 text-text-primary px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-300 transition-colors"
+          className="bg-muted text-text-primary px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-muted/80 transition-colors"
         >
           Reset
         </button>
@@ -457,51 +458,36 @@ export default function AdminDashboardPage() {
 
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {metrics.map((metric) => (
-          <Card
+        {metrics.map((metric, index) => (
+          <DashboardStatCard
             key={metric.title}
+            title={metric.title}
+            value={metric.value}
+            subtitle={
+              metric.trend ? (
+                <span className={metric.destructive ? "text-danger font-medium" : ""}>
+                  {metric.up === true && <ArrowUpRight className="inline h-3 w-3 text-success mr-0.5" />}
+                  {metric.up === false && !metric.destructive && <ArrowDownRight className="inline h-3 w-3 text-danger mr-0.5" />}
+                  {metric.trend}
+                  {metric.trendLabel && <span className="opacity-70"> {metric.trendLabel}</span>}
+                </span>
+              ) : undefined
+            }
+            icon={metric.icon}
+            iconClassName={metric.destructive ? "text-danger" : "text-slate-700"}
+            iconBgClassName={metric.destructive ? "bg-danger/10" : "bg-slate-100"}
+            destructive={metric.destructive}
             onClick={() => router.push(metric.path)}
-            className={`shadow-sm cursor-pointer hover:shadow-md transition-shadow ${metric.destructive ? "border-danger/30" : "border-border"}`}
-          >
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-text-secondary">
-                {metric.title}
-              </CardTitle>
-              <div
-                className={`h-8 w-8 rounded-lg flex items-center justify-center ${metric.destructive ? "bg-danger/10" : "bg-primary/10"}`}
-              >
-                <metric.icon
-                  className={`h-4 w-4 ${metric.destructive ? "text-danger" : "text-primary"}`}
-                />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-text-primary">
-                {metric.value}
-              </div>
-              <p
-                className={`text-xs mt-1 flex items-center gap-1 ${metric.destructive ? "text-danger font-medium" : "text-muted-foreground"}`}
-              >
-                {metric.up === true && (
-                  <ArrowUpRight className="h-3 w-3 text-success" />
-                )}
-                {metric.up === false && !metric.destructive && (
-                  <ArrowDownRight className="h-3 w-3 text-danger" />
-                )}
-                {metric.trend}
-                {metric.trendLabel && (
-                  <span className="opacity-70">{metric.trendLabel}</span>
-                )}
-              </p>
-            </CardContent>
-          </Card>
+            className="animate-portal-fade-up"
+            style={{ animationDelay: `${index * 80}ms` } as React.CSSProperties}
+          />
         ))}
       </div>
 
       {/* Charts Row */}
       <div className="grid gap-6 lg:grid-cols-7">
         {/* Area Chart */}
-        <Card className="lg:col-span-4 shadow-sm border-border">
+        <Card className="lg:col-span-4 rounded-xl border-[#e8eceb] bg-white shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Appointments Overview</CardTitle>
             <CardDescription>
@@ -578,7 +564,7 @@ export default function AdminDashboardPage() {
             </ResponsiveContainer>
             <div className="flex items-center gap-6 mt-2 pl-2">
               <span className="flex items-center gap-1.5 text-xs text-text-secondary">
-                <span className="h-2.5 w-2.5 rounded-full bg-primary inline-block"></span>
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-900 inline-block"></span>
                 Booked
               </span>
               <span className="flex items-center gap-1.5 text-xs text-text-secondary">
@@ -591,7 +577,7 @@ export default function AdminDashboardPage() {
 
         {/* Pie + Small bar */}
         <div className="lg:col-span-3 flex flex-col gap-6">
-          <Card className="shadow-sm border-border flex-1">
+          <Card className="flex-1 rounded-xl border-[#e8eceb] bg-white shadow-sm">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Services Breakdown</CardTitle>
               <CardDescription>
@@ -637,7 +623,7 @@ export default function AdminDashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm border-border flex-1">
+          <Card className="flex-1 rounded-xl border-[#e8eceb] bg-white shadow-sm">
             <CardHeader className="pb-1">
               <CardTitle className="text-base">Weekly Appointments</CardTitle>
               <CardDescription>Last 7 days at a glance</CardDescription>
@@ -687,7 +673,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Activity Feed */}
-      <Card className="shadow-sm border-border">
+      <Card className="rounded-xl border-[#e8eceb] bg-white shadow-sm">
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Activity History</CardTitle>
           <CardDescription>
@@ -765,7 +751,7 @@ export default function AdminDashboardPage() {
                 <div className="mt-4 text-center">
                   <button
                     onClick={() => setActivityVisible((v) => v + 20)}
-                    className="text-sm text-primary hover:underline"
+                    className="text-sm text-slate-900 hover:underline"
                   >
                     Load more ({activityEvents.length - activityVisible} remaining)
                   </button>

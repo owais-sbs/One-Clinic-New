@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { SidebarBrand } from "@/components/brand/sidebar-brand";
 
 const items = [
   { title: "Dashboard",         url: "/admin",                   icon: LayoutDashboard  },
@@ -53,28 +54,25 @@ export function AdminSidebar() {
   };
 
   return (
-    <Sidebar>
-      {/* Logo */}
-      <div className="flex items-center gap-2 px-4 py-4 border-b border-gray-100">
-        <img src="/oneclinic.png" alt="OneClinic Logo" className="h-10 w-auto" />
-      </div>
+    <Sidebar className="border-r border-border/60 bg-white">
+      <SidebarBrand />
 
-      <SidebarContent className="px-3 py-3 overflow-y-auto">
-        <nav className="flex flex-col gap-1">
+      <SidebarContent className="overflow-y-auto px-2 py-3">
+        <nav className="flex flex-col gap-0.5">
           {items.map((item) => {
             const active = isActive(item.url);
             return (
               <Link
                 key={item.title}
                 href={item.url}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                className={`sidebar-nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${
                   active
-                    ? "bg-gradient-to-r from-teal-500 to-teal-600 text-white shadow-md hover:shadow-lg"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                    ? "sidebar-nav-active"
+                    : "text-text-secondary hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
                 <item.icon
-                  className={`h-5 w-5 shrink-0 ${active ? "text-white" : "text-gray-500"}`}
+                  className={`h-[18px] w-[18px] shrink-0 ${active ? "text-white" : "text-text-muted"}`}
                 />
                 <span>{item.title}</span>
               </Link>
@@ -83,12 +81,12 @@ export function AdminSidebar() {
         </nav>
       </SidebarContent>
 
-      <SidebarFooter className="px-3 py-3 border-t border-gray-100">
+      <SidebarFooter className="border-t border-border/60 px-2 py-3">
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 transition-all duration-200 hover:bg-red-50 hover:text-red-600"
+          className="sidebar-nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-red-50 hover:text-red-600"
         >
-          <LogOut className="h-5 w-5 shrink-0 text-gray-500 group-hover:text-red-500" />
+          <LogOut className="h-[18px] w-[18px] shrink-0" />
           <span>Logout</span>
         </button>
       </SidebarFooter>

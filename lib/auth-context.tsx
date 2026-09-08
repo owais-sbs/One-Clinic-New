@@ -37,7 +37,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   // Public routes that don't require authentication
-  const publicRoutes = ['/login', '/appointment', '/', '/forgot-password', '/documents'];
+  const publicRoutes = ['/login', '/appointment', '/', '/forgot-password', '/documents', '/reviews'];
+
+  const isPatientPortalRoute = (path: string) =>
+    path === '/' ||
+    path.startsWith('/appointment') ||
+    path.startsWith('/documents') ||
+    path.startsWith('/reviews');
 
   useEffect(() => {
     // Check if user is logged in (from localStorage)
@@ -56,20 +62,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Redirect logic
     if (!loading) {
-      const isPublicRoute = publicRoutes.some(route => pathname === route || pathname.startsWith('/appointment') || pathname.startsWith('/documents'));
-      
+      const isPublicRoute =
+        publicRoutes.some((route) => pathname === route) || isPatientPortalRoute(pathname);
+
+      // Never redirect logged-in staff away from the patient booking portal
+      if (isPatientPortalRoute(pathname)) {
+        return;
+      }
+
       if (!user && !isPublicRoute) {
-        // Not logged in and trying to access protected route
         router.push('/login');
       } else if (user && pathname === '/login') {
-        // Logged in and on login page, redirect to dashboard based on role
         if (user.role === 'admin') {
           router.push('/admin');
         } else if (user.role === 'doctor') {
           router.push('/doctor');
         }
       }
-      // Removed role-based access restrictions - doctors can access both admin and doctor routes
     }
   }, [user, loading, pathname, router]);
 

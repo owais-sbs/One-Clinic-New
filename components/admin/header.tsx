@@ -17,9 +17,9 @@ type SearchResult = {
 };
 
 const TYPE_COLOR: Record<string, string> = {
-  Patient: "bg-teal-50 text-teal-700",
-  Doctor:  "bg-blue-50 text-blue-700",
-  Booking: "bg-amber-50 text-amber-700",
+  Patient: "bg-slate-100 text-slate-800",
+  Doctor:  "bg-slate-100 text-slate-800",
+  Booking: "bg-slate-100 text-slate-800",
 };
 
 function getInitials(email?: string | null) {
@@ -93,7 +93,7 @@ export function AdminHeader() {
   };
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-card px-6 shadow-sm z-10">
+    <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border/60 bg-white/90 backdrop-blur-sm px-6 shadow-sm z-10">
       {/* Left */}
       <div className="flex items-center gap-3">
         <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground transition-colors" />
@@ -115,7 +115,7 @@ export function AdminHeader() {
           value={searchTerm}
           onChange={(e) => handleSearch(e.target.value)}
           onFocus={() => results.length > 0 && setOpen(true)}
-          className="pl-9 pr-9 h-9 rounded-lg bg-muted/50 border-transparent focus-visible:bg-background focus-visible:border-ring"
+          className="pl-9 pr-9 h-10 rounded-full bg-slate-50 border-slate-200 focus-visible:bg-white focus-visible:border-slate-400 focus-visible:ring-slate-900/10 transition-all"
         />
 
         {/* Dropdown */}
@@ -172,7 +172,7 @@ export function AdminHeader() {
         <div className="h-5 w-px bg-border mx-1" />
 
         <div className="flex items-center gap-2.5 px-2">
-          <div className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 select-none">
+          <div className="h-8 w-8 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center text-xs font-bold shrink-0 select-none">
             {getInitials(user?.email)}
           </div>
           <span className="text-sm font-medium text-foreground hidden lg:block max-w-[160px] truncate">

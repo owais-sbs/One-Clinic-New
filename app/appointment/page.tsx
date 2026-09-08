@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Check, ChevronLeft, ChevronRight, Calendar, Package, Headphones, X, ScrollText, UserPlus, UserCheck } from 'lucide-react';
+import { ChevronDown, Check, ChevronLeft, ChevronRight, Calendar, Package, Headphones, X, ScrollText, UserPlus, UserCheck, Shield, Lock, Heart, ArrowRight } from 'lucide-react';
 import { CountryPhoneInput } from '@/components/ui/country-phone-input';
+import { PortalHeader } from '@/components/brand/portal-header';
 import { isFreeConsultationServiceName } from '@/lib/free-consultation-service';
 import { useNotification } from '@/lib/notification-context';
 import { StripePaymentModal } from '@/components/stripe-payment-modal';
@@ -1353,545 +1354,396 @@ export default function AppointmentPage() {
 
   return (
     <>
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50/30 to-pink-50/20 flex items-center justify-center p-4 lg:p-8 relative overflow-hidden">
-      {/* Ambient Background Glow */}
-      <div className="absolute inset-0 bg-gradient-radial from-blue-100/20 via-transparent to-transparent pointer-events-none" />
+      <div className="portal-bg-fixed" aria-hidden />
+      <div className="portal-bg-overlay-fixed" aria-hidden />
+
+      <div className="relative z-10 min-h-screen">
+      {/* Sticky header with Help / Contact on all appointment flows */}
+      {(currentFlow === 'initial' || currentFlow === 'booking_options') ? null : (
+        <div className="sticky top-0 z-30 bg-white/70 backdrop-blur-md border-b border-white/60">
+          <PortalHeader />
+        </div>
+      )}
+
+      <div className="flex min-h-[calc(100vh-0px)] items-center justify-center p-4 lg:p-8">
       
       <AnimatePresence mode="wait">
         {/* Booking Options Screen - Existing Cards */}
         {currentFlow === 'booking_options' && (
           <motion.div
             key="booking-options"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            className="w-full max-w-6xl relative z-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, y: -12 }}
+            className="fixed inset-0 z-10 flex min-h-screen flex-col"
           >
-            {/* Decorative Elements */}
-            <div className="absolute inset-0 pointer-events-none">
-              {/* Top Left Blob */}
-              <motion.div
-                animate={{ 
-                  y: [0, -20, 0],
-                  x: [0, 10, 0],
-                  rotate: [0, 5, 0]
-                }}
-                transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-20 -left-20 w-64 h-64 bg-gradient-to-br from-pink-200/30 to-pink-300/20 rounded-full blur-3xl"
-              />
-              
-              {/* Top Right Curved Shape */}
-              <motion.div
-                animate={{ 
-                  y: [0, 15, 0],
-                  x: [0, -10, 0],
-                  rotate: [0, -5, 0]
-                }}
-                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-16 -right-16 w-56 h-56 bg-gradient-to-bl from-purple-200/25 to-blue-200/20 rounded-full blur-2xl"
-              />
+            <PortalHeader />
 
-              {/* Bottom Right Blob + Sparkles */}
-              <motion.div
-                animate={{ 
-                  y: [0, -15, 0],
-                  scale: [1, 1.05, 1]
-                }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -bottom-24 -right-24 w-72 h-72 bg-gradient-to-tl from-pink-300/30 to-rose-200/20 rounded-full blur-3xl"
-              />
-
-              {/* Sparkle Icons */}
-              <motion.svg
-                animate={{ 
-                  rotate: [0, 360],
-                  scale: [1, 1.2, 1]
-                }}
-                transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-                className="absolute top-32 right-32 w-8 h-8 text-pink-300/40"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path d="M12 0l1.545 7.455L21 9l-7.455 1.545L12 18l-1.545-7.455L3 9l7.455-1.545L12 0z" />
-              </motion.svg>
-
-              <motion.svg
-                animate={{ 
-                  rotate: [360, 0],
-                  scale: [1, 1.3, 1]
-                }}
-                transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-                className="absolute bottom-40 left-24 w-6 h-6 text-purple-300/40"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path d="M12 0l1.545 7.455L21 9l-7.455 1.545L12 18l-1.545-7.455L3 9l7.455-1.545L12 0z" />
-              </motion.svg>
-
-              {/* Minimal Line Doodles */}
-              <motion.svg
-                animate={{ 
-                  y: [0, 10, 0],
-                  rotate: [0, 5, 0]
-                }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute top-1/4 left-12 w-16 h-16 text-gray-800/10 hidden lg:block"
-                viewBox="0 0 100 100"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M10 50 Q 30 20, 50 50 T 90 50" strokeLinecap="round" />
-              </motion.svg>
-
-              <motion.svg
-                animate={{ 
-                  y: [0, -10, 0],
-                  x: [0, 5, 0]
-                }}
-                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute bottom-32 right-16 w-20 h-20 text-gray-800/10 hidden lg:block"
-                viewBox="0 0 100 100"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <circle cx="50" cy="50" r="30" strokeDasharray="5,5" />
-                <circle cx="50" cy="50" r="15" />
-              </motion.svg>
-            </div>
-
-            {/* Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-              {/* Services Card */}
-              <motion.div
-                whileHover={{ scale: 1.03, y: -5 }}
-                transition={{ duration: 0.3 }}
-                className="group relative bg-white/80 backdrop-blur-sm rounded-[32px] shadow-xl hover:shadow-2xl p-8 flex flex-col items-center text-center space-y-6 cursor-pointer overflow-visible"
-                onClick={() => openBookingSource('service', () => setCurrentFlow('services'))}
-              >
-                {/* Decorative Shapes for Services Card */}
-                <div className="absolute inset-0 pointer-events-none overflow-visible">
-                  {/* Top-Left Blue Blob */}
-                  <motion.div
-                    animate={{ 
-                      y: [0, -10, 0],
-                      x: [0, -5, 0],
-                      rotate: [0, 5, 0]
-                    }}
-                    transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -top-12 -left-12 w-32 h-32 md:w-40 md:h-40 bg-gradient-to-br from-blue-300/20 to-blue-400/15 rounded-full blur-2xl"
-                  />
-                  
-                  {/* Bottom-Left Pink Blob */}
-                  <motion.div
-                    animate={{ 
-                      y: [0, 10, 0],
-                      x: [0, 5, 0],
-                      scale: [1, 1.1, 1]
-                    }}
-                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -bottom-16 -left-16 w-36 h-36 md:w-48 md:h-48 bg-gradient-to-tr from-pink-300/15 to-blue-300/10 rounded-full blur-2xl"
-                  />
-
-                  {/* Top-Left Black Line Doodle */}
-                  <motion.svg
-                    animate={{ 
-                      rotate: [0, 5, 0],
-                      y: [0, -5, 0]
-                    }}
-                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -top-8 -left-6 w-16 h-16 md:w-20 md:h-20 text-black/20 hidden md:block"
-                    viewBox="0 0 100 100"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <path d="M20 30 Q 40 10, 60 30 T 80 30" strokeLinecap="round" />
-                    <circle cx="30" cy="50" r="8" />
-                  </motion.svg>
-
-                  {/* Bottom-Right Black Line Doodle */}
-                  <motion.svg
-                    animate={{ 
-                      rotate: [0, -5, 0],
-                      x: [0, 5, 0]
-                    }}
-                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -bottom-6 -right-6 w-14 h-14 md:w-18 md:h-18 text-black/15 hidden md:block"
-                    viewBox="0 0 100 100"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <path d="M10 50 L30 30 L50 50 L70 30" strokeLinecap="round" strokeLinejoin="round" />
-                  </motion.svg>
-                </div>
-
-                {/* Background Image */}
-                <div 
-                  className="absolute inset-0 opacity-10 bg-cover bg-left-top rounded-[32px]"
-                  style={{
-                    backgroundImage: 'url(https://i.pinimg.com/originals/23/dc/4f/23dc4f6ecb5c6a8fcf594309ffad6a51.jpg)',
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'left top'
-                  }}
-                />
-                
-                {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 via-transparent to-purple-50/30 rounded-[32px]" />
-                
-                {/* Inner Glow */}
-                <div className="absolute inset-0 rounded-[32px] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="absolute inset-0 rounded-[32px] shadow-inner shadow-blue-200/50" />
-                </div>
-
-                {/* Content */}
-                <div className="relative z-10 w-20 h-20 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                  <Calendar className="w-10 h-10 text-blue-600" />
-                </div>
-                <div className="relative z-10">
-                  <h2 className="text-[28px] font-semibold text-gray-900 mb-2">
-                    Services
-                  </h2>
-                  <p className="text-[14px] text-gray-600">
-                    Book an appointment with our specialist doctors
+            <main className="relative z-10 flex flex-1 items-center px-6 pb-10 lg:px-12">
+              <div className="mx-auto grid w-full max-w-7xl items-center gap-10 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] xl:gap-14">
+                {/* Left hero */}
+                <motion.div
+                  initial={{ opacity: 0, x: -24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+                  className="space-y-6"
+                >
+                  <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-blue-700">
+                    <Shield className="h-3.5 w-3.5" />
+                    Patient Portal
+                  </div>
+                  <h1 className="text-[34px] font-bold leading-[1.15] tracking-tight text-text-primary sm:text-[40px] lg:text-[46px]">
+                    Your care journey,{" "}
+                    <span className="text-blue-600">starts here.</span>
+                  </h1>
+                  <p className="max-w-md text-[16px] leading-relaxed text-text-secondary">
+                    Choose how you&apos;d like to continue. We&apos;ll make sure you get to the right place.
                   </p>
-                </div>
-                <button className="relative z-10 w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold text-[16px] py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
-                  Book Services
-                </button>
-              </motion.div>
+                </motion.div>
 
-              {/* Packages Card */}
-              <motion.div
-                whileHover={{ scale: 1.03, y: -5 }}
-                transition={{ duration: 0.3 }}
-                className="group relative bg-white/80 backdrop-blur-sm rounded-[32px] shadow-xl hover:shadow-2xl p-8 flex flex-col items-center text-center space-y-6 cursor-pointer overflow-visible"
-                onClick={() => openBookingSource('package', () => {
-                  setCurrentFlow('packages');
-                  setShowPackageForm(true);
-                })}
-              >
-                {/* Decorative Shapes for Packages Card */}
-                <div className="absolute inset-0 pointer-events-none overflow-visible">
-                  {/* Top-Right Pink Blob */}
-                  <motion.div
-                    animate={{ 
-                      y: [0, -10, 0],
-                      x: [0, 5, 0],
-                      rotate: [0, -5, 0]
-                    }}
-                    transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -top-12 -right-12 w-32 h-32 md:w-40 md:h-40 bg-gradient-to-bl from-pink-300/20 to-purple-400/15 rounded-full blur-2xl"
-                  />
-                  
-                  {/* Bottom-Right Blue-Pink Blob */}
-                  <motion.div
-                    animate={{ 
-                      y: [0, 10, 0],
-                      x: [0, -5, 0],
-                      scale: [1, 1.1, 1]
-                    }}
-                    transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -bottom-16 -right-16 w-36 h-36 md:w-48 md:h-48 bg-gradient-to-tl from-blue-300/15 to-pink-300/10 rounded-full blur-2xl"
-                  />
-
-                  {/* Top-Right Black Line Doodle */}
-                  <motion.svg
-                    animate={{ 
-                      rotate: [0, -5, 0],
-                      y: [0, -5, 0]
-                    }}
-                    transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -top-8 -right-6 w-16 h-16 md:w-20 md:h-20 text-black/20 hidden md:block"
-                    viewBox="0 0 100 100"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
+                {/* Right — 3 service cards */}
+                <motion.div
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.1, ease: [0.4, 0, 0.2, 1] }}
+                  className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  {/* Services */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openBookingSource('service', () => setCurrentFlow('services'))}
+                    onKeyDown={(e) => e.key === 'Enter' && openBookingSource('service', () => setCurrentFlow('services'))}
+                    className="portal-choice-card group relative flex min-h-[300px] flex-col p-5 text-left"
                   >
-                    <circle cx="50" cy="50" r="20" strokeDasharray="5,5" />
-                    <path d="M30 70 Q 50 60, 70 70" strokeLinecap="round" />
-                  </motion.svg>
+                    <span className="absolute right-4 top-3 select-none text-[48px] font-bold leading-none text-blue-100">01</span>
+                    <div className="pointer-events-none absolute -bottom-8 -right-8 h-32 w-32 rounded-full bg-blue-100/40 blur-2xl" />
+                    <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-blue-100">
+                      <Calendar className="h-4 w-4 text-blue-600" />
+                    </div>
+                    <h2 className="relative z-10 mt-4 text-base font-bold text-text-primary">Services</h2>
+                    <p className="relative z-10 mt-1.5 flex-1 text-[12px] leading-relaxed text-text-secondary">
+                      Book an appointment with our specialist doctors
+                    </p>
+                    <div className="relative z-10 mt-4 portal-card-btn-primary">
+                      Book Services
+                      <ArrowRight className="portal-arrow h-3.5 w-3.5" />
+                    </div>
+                  </div>
 
-                  {/* Bottom-Left Black Line Doodle */}
-                  <motion.svg
-                    animate={{ 
-                      rotate: [0, 5, 0],
-                      x: [0, -5, 0]
-                    }}
-                    transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -bottom-6 -left-6 w-14 h-14 md:w-18 md:h-18 text-black/15 hidden md:block"
-                    viewBox="0 0 100 100"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
+                  {/* Packages */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openBookingSource('package', () => {
+                      setCurrentFlow('packages');
+                      setShowPackageForm(true);
+                    })}
+                    onKeyDown={(e) => e.key === 'Enter' && openBookingSource('package', () => {
+                      setCurrentFlow('packages');
+                      setShowPackageForm(true);
+                    })}
+                    className="portal-choice-card group relative flex min-h-[300px] flex-col p-5 text-left"
                   >
-                    <rect x="20" y="20" width="30" height="30" rx="5" />
-                    <path d="M60 35 L80 35 L70 50 Z" strokeLinejoin="round" />
-                  </motion.svg>
-                </div>
+                    <span className="absolute right-4 top-3 select-none text-[48px] font-bold leading-none text-purple-100">02</span>
+                    <div className="pointer-events-none absolute -bottom-8 -right-8 h-32 w-32 rounded-full bg-purple-100/40 blur-2xl" />
+                    <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-purple-100">
+                      <Package className="h-4 w-4 text-purple-600" />
+                    </div>
+                    <h2 className="relative z-10 mt-4 text-base font-bold text-text-primary">Packages</h2>
+                    <p className="relative z-10 mt-1.5 flex-1 text-[12px] leading-relaxed text-text-secondary">
+                      Not sure what to select? We&apos;ll help you find the right package
+                    </p>
+                    <div className="relative z-10 mt-4 portal-card-btn-primary">
+                      Explore Packages
+                      <ArrowRight className="portal-arrow h-3.5 w-3.5" />
+                    </div>
+                  </div>
 
-                {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-50/50 via-transparent to-pink-50/30 rounded-[32px]" />
-                
-                {/* Inner Glow */}
-                <div className="absolute inset-0 rounded-[32px] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="absolute inset-0 rounded-[32px] shadow-inner shadow-purple-200/50" />
-                </div>
+                  {/* Free Consultation */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openBookingSource('consultation', startFreeConsultationBookingFlow)}
+                    onKeyDown={(e) => e.key === 'Enter' && openBookingSource('consultation', startFreeConsultationBookingFlow)}
+                    className="portal-choice-card group relative flex min-h-[300px] flex-col p-5 text-left sm:col-span-2 lg:col-span-1"
+                  >
+                    <span className="absolute right-4 top-3 select-none text-[48px] font-bold leading-none text-teal-100">03</span>
+                    <div className="pointer-events-none absolute -bottom-8 -right-8 h-32 w-32 rounded-full bg-teal-100/40 blur-2xl" />
+                    <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-teal-100">
+                      <Headphones className="h-4 w-4 text-teal-600" />
+                    </div>
+                    <h2 className="relative z-10 mt-4 text-base font-bold text-text-primary">Free Consultation</h2>
+                    <p className="relative z-10 mt-1.5 flex-1 text-[12px] leading-relaxed text-text-secondary">
+                      Get expert advice at no cost. We&apos;ll call you back!
+                    </p>
+                    <div className="relative z-10 mt-4 portal-card-btn-primary">
+                      Get Free Consultation
+                      <ArrowRight className="portal-arrow h-3.5 w-3.5" />
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+            </main>
 
-                {/* Content */}
-                <div className="relative z-10 w-20 h-20 bg-gradient-to-br from-purple-100 to-pink-200 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                  <Package className="w-10 h-10 text-purple-600" />
-                </div>
-                <div className="relative z-10">
-                  <h2 className="text-[28px] font-semibold text-gray-900 mb-2">
-                    Packages
-                  </h2>
-                  <p className="text-[14px] text-gray-600">
-                    Not sure what to select? We&apos;ll help you find the right package
-                  </p>
-                </div>
-                <button className="relative z-10 w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-semibold text-[16px] py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
-                  Explore Packages
-                </button>
-              </motion.div>
-
-              {/* Free Consultation Card */}
-              <motion.div
-                whileHover={{ scale: 1.03, y: -5 }}
-                transition={{ duration: 0.3 }}
-                className="group relative bg-white/80 backdrop-blur-sm rounded-[32px] shadow-xl hover:shadow-2xl p-8 flex flex-col items-center text-center space-y-6 cursor-pointer overflow-visible"
-                onClick={() => openBookingSource('consultation', startFreeConsultationBookingFlow)}
-              >
-                {/* Decorative Shapes for Free Consultation Card */}
-                <div className="absolute inset-0 pointer-events-none overflow-visible">
-                  {/* Top-Right Green Blob */}
-                  <motion.div
-                    animate={{ 
-                      y: [0, -10, 0],
-                      x: [0, 5, 0],
-                      rotate: [0, -5, 0]
-                    }}
-                    transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -top-12 -right-12 w-32 h-32 md:w-40 md:h-40 bg-gradient-to-bl from-green-300/20 to-teal-400/15 rounded-full blur-2xl"
-                  />
-                  
-                  {/* Bottom-Right Blue-Green Blob */}
-                  <motion.div
-                    animate={{ 
-                      y: [0, 10, 0],
-                      x: [0, -5, 0],
-                      scale: [1, 1.1, 1]
-                    }}
-                    transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -bottom-16 -right-16 w-36 h-36 md:w-48 md:h-48 bg-gradient-to-tl from-teal-300/15 to-green-300/10 rounded-full blur-2xl"
-                  />
-                </div>
-
-                {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-teal-50/50 via-transparent to-green-50/30 rounded-[32px]" />
-                
-                {/* Inner Glow */}
-                <div className="absolute inset-0 rounded-[32px] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="absolute inset-0 rounded-[32px] shadow-inner shadow-teal-200/50" />
-                </div>
-
-                {/* Content */}
-                <div className="relative z-10 w-20 h-20 bg-gradient-to-br from-teal-100 to-green-200 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                  <Headphones className="w-10 h-10 text-teal-600" />
-                </div>
-                <div className="relative z-10">
-                  <h2 className="text-[28px] font-semibold text-gray-900 mb-2">
-                    Free Consultation
-                  </h2>
-                  <p className="text-[14px] text-gray-600">
-                    Get expert advice at no cost. We&apos;ll call you back!
-                  </p>
-                </div>
-                <button className="relative z-10 w-full bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-white font-semibold text-[16px] py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
-                  Get Free Consultation
-                </button>
-              </motion.div>
-            </div>
+            <footer className="relative z-20 flex items-center justify-center gap-8 px-6 py-5 animate-portal-fade-in">
+              <div className="flex items-center gap-2 text-sm text-text-muted">
+                <Shield className="h-4 w-4 text-blue-500" />
+                <span>Secure</span>
+              </div>
+              <div className="h-4 w-px bg-border" />
+              <div className="flex items-center gap-2 text-sm text-text-muted">
+                <Lock className="h-4 w-4 text-blue-500" />
+                <span>Private</span>
+              </div>
+              <div className="h-4 w-px bg-border" />
+              <div className="flex items-center gap-2 text-sm text-text-muted">
+                <Heart className="h-4 w-4 text-blue-500" />
+                <span>Simple</span>
+              </div>
+            </footer>
           </motion.div>
         )}
 
         {currentFlow === 'initial' && (
           <motion.div
             key="patient-type"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="w-full max-w-3xl relative z-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, y: -12 }}
+            className="fixed inset-0 z-10 flex min-h-screen flex-col"
           >
-            <div className="bg-white/90 backdrop-blur-sm rounded-[24px] shadow-xl p-8 lg:p-10 relative">
-              <div className="text-center mb-8">
-                <div>
-                  <h1 className="text-[34px] lg:text-[40px] font-bold text-gray-900">Welcome to Your OneClinic</h1>
-                  <p className="text-[15px] text-gray-500 mt-2">Help us identify you so we can personalize your consultation, services, and booking experience.</p>
-                </div>
-              </div>
+            <PortalHeader />
 
-              <AnimatePresence mode="wait">
-                {patientSelectionView === 'choice' && (
-                  <motion.div
-                    key="patient-choice"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    className="grid grid-cols-1 md:grid-cols-2 gap-5"
-                  >
-                    <button
-                      onClick={startNewRegistrationFlow}
-                      className={`group text-left rounded-2xl border-2 bg-white p-7 transition-all shadow-md hover:shadow-xl ${
-                        patientFlow === 'new' ? 'border-blue-500 bg-blue-50/80' : 'border-gray-200 hover:border-blue-400 hover:bg-blue-50/50'
-                      }`}
-                    >
-                      <div className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center mb-5 group-hover:bg-blue-200 transition-colors">
-                        <UserPlus className="w-7 h-7 text-blue-600" />
-                      </div>
-                      <h2 className="text-[23px] font-bold text-gray-900">New Registration</h2>
-                      <p className="text-[14px] text-gray-500 mt-2 min-h-10">Visiting us for the first time? Create your profile to access consultations, service packages, and faster future bookings.</p>
-                      <span className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-blue-500 px-4 py-3 text-[15px] font-semibold text-white shadow transition-colors group-hover:bg-blue-600">
-                        Continue as New Patient
-                      </span>
-                    </button>
+            {/* Main content */}
+            <main className="relative z-10 flex flex-1 items-center px-6 pb-8 lg:px-12">
+              <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
+                {/* Left hero */}
+                <motion.div
+                  initial={{ opacity: 0, x: -24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+                  className="space-y-6"
+                >
+                  <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-blue-700">
+                    <Shield className="h-3.5 w-3.5" />
+                    Patient Portal
+                  </div>
+                  <h1 className="text-[36px] font-bold leading-[1.15] tracking-tight text-text-primary sm:text-[42px] lg:text-[48px]">
+                    Your care journey,{" "}
+                    <span className="text-blue-600">starts here.</span>
+                  </h1>
+                  <p className="max-w-md text-[16px] leading-relaxed text-text-secondary">
+                    Choose how you&apos;d like to continue. We&apos;ll make sure you get to the right place.
+                  </p>
+                </motion.div>
 
-                    <button
-                      onClick={startExistingPatientLookup}
-                      className={`group text-left rounded-2xl border-2 bg-white p-7 transition-all shadow-md hover:shadow-xl ${
-                        patientFlow === 'existing' ? 'border-green-500 bg-green-50/80' : 'border-gray-200 hover:border-green-400 hover:bg-green-50/50'
-                      }`}
-                    >
-                      <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mb-5 group-hover:bg-green-200 transition-colors">
-                        <UserCheck className="w-7 h-7 text-green-600" />
-                      </div>
-                      <h2 className="text-[23px] font-bold text-gray-900">Already Registered </h2>
-                      <p className="text-[14px] text-gray-500 mt-2 min-h-10">Already registered with us? Retrieve your details and continue with consultations, packages, and appointments faster.</p>
-                      <span className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-green-500 px-4 py-3 text-[15px] font-semibold text-white shadow transition-colors group-hover:bg-green-600">
-                        Find My Details
-                      </span>
-                    </button>
-                  </motion.div>
-                )}
+                {/* Right cards / sub-views */}
+                <div className="w-full">
+                  <AnimatePresence mode="wait">
+                    {patientSelectionView === 'choice' && (
+                      <motion.div
+                        key="patient-choice"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -12 }}
+                        transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+                        className="grid grid-cols-1 gap-5 sm:grid-cols-2"
+                      >
+                        {/* New Patient Card */}
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onClick={startNewRegistrationFlow}
+                          onKeyDown={(e) => e.key === 'Enter' && startNewRegistrationFlow()}
+                          className="portal-choice-card group relative flex min-h-[320px] flex-col p-6 text-left"
+                        >
+                          <span className="absolute right-5 top-4 select-none text-[48px] font-bold leading-none text-blue-100">01</span>
+                          <div className="pointer-events-none absolute -bottom-10 -right-10 h-36 w-36 rounded-full bg-blue-50/60 blur-2xl" />
+                          <div className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
+                            <UserPlus className="h-5 w-5 text-blue-600" />
+                          </div>
+                          <p className="relative z-10 mt-4 text-[10px] font-semibold uppercase tracking-widest text-slate-400">New Patient</p>
+                          <h2 className="relative z-10 mt-1.5 text-lg font-bold text-slate-900">I&apos;m new here</h2>
+                          <p className="relative z-10 mt-2 flex-1 text-[12px] leading-relaxed text-slate-500">
+                            Create your profile to access consultations, service packages, and faster future bookings.
+                          </p>
+                          <div className="relative z-10 mt-4 portal-card-btn-primary">
+                            Continue as new patient
+                            <ArrowRight className="portal-arrow h-3.5 w-3.5" />
+                          </div>
+                        </div>
 
-                {patientSelectionView === 'existing_search' && (
-                  <motion.div
-                    key="existing-search"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    className="space-y-5"
-                  >
-                    <div>
-                      <label className="block text-[14px] font-medium text-gray-700 mb-2">
-                        Registered phone number
-                      </label>
-                      <CountryPhoneInput
-                        countryDial={customerSearchDialCode}
-                        phoneNumber={customerSearchPhone}
-                        onCountryDialChange={setCustomerSearchDialCode}
-                        onPhoneNumberChange={(v) => {
-                          setCustomerSearchPhone(v);
-                          setCustomerSearchError('');
-                          setFoundPatient(null);
-                        }}
-                        placeholder="Enter registered phone number"
-                      />
-                    </div>
-
-                    {customerSearchError && (
-                      <p className="text-[13px] text-red-500">{customerSearchError}</p>
+                        {/* Existing Patient Card */}
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onClick={startExistingPatientLookup}
+                          onKeyDown={(e) => e.key === 'Enter' && startExistingPatientLookup()}
+                          className="portal-choice-card group relative flex min-h-[320px] flex-col p-6 text-left"
+                        >
+                          <span className="absolute right-5 top-4 select-none text-[48px] font-bold leading-none text-blue-100">02</span>
+                          <div className="pointer-events-none absolute -bottom-10 -right-10 h-36 w-36 rounded-full bg-blue-50/60 blur-2xl" />
+                          <div className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
+                            <UserCheck className="h-5 w-5 text-blue-600" />
+                          </div>
+                          <p className="relative z-10 mt-4 text-[10px] font-semibold uppercase tracking-widest text-slate-400">Existing Patient</p>
+                          <h2 className="relative z-10 mt-1.5 text-lg font-bold text-slate-900">I already have an account</h2>
+                          <p className="relative z-10 mt-2 flex-1 text-[12px] leading-relaxed text-slate-500">
+                            Retrieve your details and continue with consultations, packages, and appointments faster.
+                          </p>
+                          <div className="relative z-10 mt-4 portal-card-btn-outline">
+                            Find my details
+                            <ArrowRight className="portal-arrow h-3.5 w-3.5" />
+                          </div>
+                        </div>
+                      </motion.div>
                     )}
 
-                    <button
-                      onClick={handleSearchReturningCustomer}
-                      disabled={customerSearchLoading}
-                      className="w-full bg-blue-500 hover:bg-blue-600 disabled:opacity-60 text-white font-semibold text-[15px] py-3 rounded-xl shadow transition-all"
-                    >
-                      {customerSearchLoading ? 'Searching...' : 'Search Patient'}
-                    </button>
+                    {patientSelectionView === 'existing_search' && (
+                      <motion.div
+                        key="existing-search"
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -12 }}
+                        className="portal-card mx-auto max-w-md space-y-5 p-8"
+                      >
+                        <div>
+                          <h2 className="text-xl font-bold text-text-primary">Find your profile</h2>
+                          <p className="mt-1 text-sm text-text-secondary">Enter your registered phone number</p>
+                        </div>
+                        <div>
+                          <label className="mb-2 block text-[14px] font-medium text-text-secondary">
+                            Registered phone number
+                          </label>
+                          <CountryPhoneInput
+                            countryDial={customerSearchDialCode}
+                            phoneNumber={customerSearchPhone}
+                            onCountryDialChange={setCustomerSearchDialCode}
+                            onPhoneNumberChange={(v) => {
+                              setCustomerSearchPhone(v);
+                              setCustomerSearchError('');
+                              setFoundPatient(null);
+                            }}
+                            placeholder="Enter registered phone number"
+                          />
+                        </div>
 
-                    <button
-                      onClick={() => {
-                        setPatientSelectionView('choice');
-                        setCustomerSearchError('');
-                      }}
-                      className="w-full py-3 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors text-[14px]"
-                    >
-                      Back
-                    </button>
-                  </motion.div>
-                )}
+                        {customerSearchError && (
+                          <p className="text-[13px] text-red-500">{customerSearchError}</p>
+                        )}
 
-                {patientSelectionView === 'existing_found' && foundPatient && (
-                  <motion.div
-                    key="existing-found"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    className="space-y-5"
-                  >
-                    <div className="rounded-2xl border border-green-200 bg-green-50 p-5 space-y-2">
-                      <h2 className="text-[20px] font-semibold text-gray-900">Is this you?</h2>
-                      <p className="text-[15px] font-medium text-gray-900">{foundPatient.name || 'Patient'}</p>
-                      <p className="text-[13px] text-gray-600">Phone: {foundPatient.mobile || '-'}</p>
-                      <p className="text-[13px] text-gray-600">Email: {foundPatient.email || '-'}</p>
-                      <p className="text-[13px] text-gray-600">Age: {foundPatient.age ?? '-'}</p>
-                      <p className="text-[13px] text-gray-600">Gender: {foundPatient.gender || '-'}</p>
-                    </div>
+                        <button
+                          onClick={handleSearchReturningCustomer}
+                          disabled={customerSearchLoading}
+                          className="portal-pill-btn w-full bg-blue-600 px-5 py-3 text-sm text-white shadow-md hover:bg-blue-700 disabled:opacity-60"
+                        >
+                          {customerSearchLoading ? 'Searching...' : 'Search Patient'}
+                          <ArrowRight className="portal-arrow h-4 w-4" />
+                        </button>
 
-                    <button
-                      onClick={handleConfirmExistingPatient}
-                      className="w-full bg-green-500 hover:bg-green-600 text-white font-semibold text-[15px] py-3 rounded-xl shadow transition-all"
-                    >
-                      Yes, This is Me
-                    </button>
-                    <button
-                      onClick={() => {
-                        setPatientSelectionView('existing_search');
-                        setFoundPatient(null);
-                      }}
-                      className="w-full py-3 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors text-[14px]"
-                    >
-                      Back
-                    </button>
-                  </motion.div>
-                )}
+                        <button
+                          onClick={() => {
+                            setPatientSelectionView('choice');
+                            setCustomerSearchError('');
+                          }}
+                          className="w-full rounded-xl border border-border py-3 text-sm font-medium text-text-secondary transition-colors hover:bg-muted/50"
+                        >
+                          Back
+                        </button>
+                      </motion.div>
+                    )}
 
-                {patientSelectionView === 'existing_not_found' && (
-                  <motion.div
-                    key="existing-not-found"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    className="space-y-5"
-                  >
-                    <div className="rounded-2xl border border-red-100 bg-red-50 p-5">
-                      <h2 className="text-[20px] font-semibold text-gray-900">No patient found</h2>
-                      <p className="text-[14px] text-gray-600 mt-1">Try another number or register as a new patient.</p>
-                    </div>
-                    <button
-                      onClick={() => {
-                        setPatientSelectionView('existing_search');
-                        setCustomerSearchPhone('');
-                        setCustomerSearchError('');
-                      }}
-                      className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold text-[15px] py-3 rounded-xl shadow transition-all"
-                    >
-                      Try Again
-                    </button>
-                    <button
-                      onClick={startNewRegistrationFlow}
-                      className="w-full py-3 rounded-xl border border-gray-200 text-gray-700 font-medium hover:bg-gray-50 transition-colors text-[14px]"
-                    >
-                      Register as New Patient
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                    {patientSelectionView === 'existing_found' && foundPatient && (
+                      <motion.div
+                        key="existing-found"
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -12 }}
+                        className="portal-card mx-auto max-w-md space-y-5 p-8"
+                      >
+                        <div className="rounded-2xl border border-green-200 bg-green-50/80 p-5 space-y-2">
+                          <h2 className="text-[20px] font-semibold text-text-primary">Is this you?</h2>
+                          <p className="text-[15px] font-medium text-text-primary">{foundPatient.name || 'Patient'}</p>
+                          <p className="text-[13px] text-text-secondary">Phone: {foundPatient.mobile || '-'}</p>
+                          <p className="text-[13px] text-text-secondary">Email: {foundPatient.email || '-'}</p>
+                          <p className="text-[13px] text-text-secondary">Age: {foundPatient.age ?? '-'}</p>
+                          <p className="text-[13px] text-text-secondary">Gender: {foundPatient.gender || '-'}</p>
+                        </div>
+
+                        <button
+                          onClick={handleConfirmExistingPatient}
+                          className="portal-pill-btn w-full bg-blue-600 px-5 py-3 text-sm text-white shadow-md hover:bg-blue-700"
+                        >
+                          Yes, This is Me
+                          <ArrowRight className="portal-arrow h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            setPatientSelectionView('existing_search');
+                            setFoundPatient(null);
+                          }}
+                          className="w-full rounded-xl border border-border py-3 text-sm font-medium text-text-secondary transition-colors hover:bg-muted/50"
+                        >
+                          Back
+                        </button>
+                      </motion.div>
+                    )}
+
+                    {patientSelectionView === 'existing_not_found' && (
+                      <motion.div
+                        key="existing-not-found"
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -12 }}
+                        className="portal-card mx-auto max-w-md space-y-5 p-8"
+                      >
+                        <div className="rounded-2xl border border-red-100 bg-red-50 p-5">
+                          <h2 className="text-[20px] font-semibold text-text-primary">No patient found</h2>
+                          <p className="mt-1 text-[14px] text-text-secondary">Try another number or register as a new patient.</p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setPatientSelectionView('existing_search');
+                            setCustomerSearchPhone('');
+                            setCustomerSearchError('');
+                          }}
+                          className="portal-pill-btn w-full bg-blue-600 px-5 py-3 text-sm text-white shadow-md hover:bg-blue-700"
+                        >
+                          Try Again
+                        </button>
+                        <button
+                          onClick={startNewRegistrationFlow}
+                          className="w-full rounded-xl border border-border py-3 text-sm font-medium text-text-secondary transition-colors hover:bg-muted/50"
+                        >
+                          Register as New Patient
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+            </main>
+
+            {/* Footer trust indicators */}
+            {patientSelectionView === 'choice' && (
+              <footer className="relative z-20 flex items-center justify-center gap-8 px-6 py-6 animate-portal-fade-in">
+                <div className="flex items-center gap-2 text-sm text-text-muted">
+                  <Shield className="h-4 w-4 text-blue-500" />
+                  <span>Secure</span>
+                </div>
+                <div className="h-4 w-px bg-border" />
+                <div className="flex items-center gap-2 text-sm text-text-muted">
+                  <Lock className="h-4 w-4 text-blue-500" />
+                  <span>Private</span>
+                </div>
+                <div className="h-4 w-px bg-border" />
+                <div className="flex items-center gap-2 text-sm text-text-muted">
+                  <Heart className="h-4 w-4 text-blue-500" />
+                  <span>Simple</span>
+                </div>
+              </footer>
+            )}
           </motion.div>
         )}
 
@@ -3176,7 +3028,8 @@ export default function AppointmentPage() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+      </div>
+      </div>
 
     {/* Terms & Conditions Modal */}
     <AnimatePresence>
