@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Read|Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\user\\Documents\\GitHub\\Maternity\\.codex\\hooks\\agent-notify.sh'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\user\\Documents\\GitHub\\Maternity\\.codex\\hooks\\agent-notify.sh'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
