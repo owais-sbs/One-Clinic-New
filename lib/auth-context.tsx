@@ -41,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isPatientPortalRoute = (path: string) =>
     path === '/' ||
+    path.startsWith('/demo') ||
     path.startsWith('/appointment') ||
     path.startsWith('/documents') ||
     path.startsWith('/reviews');

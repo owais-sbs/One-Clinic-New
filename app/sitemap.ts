@@ -7,6 +7,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: new URL(path, siteConfig.url).toString(),
     lastModified: new Date(),
     changeFrequency: "weekly",
-    priority: path === "/appointment" ? 1 : 0.8,
+    priority: path === "/" ? 1 : path === "/appointment" ? 0.9 : 0.8,
   }));
 }

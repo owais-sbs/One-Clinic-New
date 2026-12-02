@@ -416,6 +416,84 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* ── Marketing site ── */
+.mk-grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(15 23 42 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 23 42 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 35%, transparent 100%);
+}
+
+.mk-grid-bg-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 0%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 0%, #000 30%, transparent 100%);
+}
+
+/* Typography: refined, medium-weight headlines (Onest / IBM Plex Sans Arabic). */
+.mk-root h1,
+.mk-root h2 {
+  font-weight: 500;
+}
+
+.mk-root h3,
+.mk-root h4 {
+  font-weight: 600;
+}
+
+.mk-heading {
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+/* Arabic script needs natural joining and a taller line box. */
+.mk-root[dir="rtl"] h1,
+.mk-root[dir="rtl"] h2,
+.mk-root[dir="rtl"] h3,
+[dir="rtl"] .mk-heading {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+/* Deep ink-green hero with a teal aurora. */
+.mk-hero-bg {
+  background:
+    radial-gradient(60rem 28rem at 50% -8%, rgb(44 191 174 / 0.34), transparent 62%),
+    radial-gradient(34rem 22rem at 92% 18%, rgb(90 169 230 / 0.18), transparent 62%),
+    radial-gradient(30rem 20rem at 6% 30%, rgb(52 211 153 / 0.14), transparent 62%),
+    #04161b;
+}
+
+.mk-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+
+.mk-scrollbar-none {
+  scrollbar-width: none;
+}
+.mk-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes mk-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.mk-float {
+  animation: mk-float 6s ease-in-out infinite;
+}
+
+.mk-float-delay {
+  animation-delay: -3s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

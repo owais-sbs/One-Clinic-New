@@ -15,7 +15,11 @@ export const siteConfig = {
 };
 
 /** Routes that should be indexed by search engines. */
-export const indexablePaths = ["/appointment"] as const;
+export const indexablePaths = [
+  "/",
+  "/demo",
+  "/appointment",
+] as const;
 
 /** Path prefixes that must never be indexed. */
 export const noIndexPathPrefixes = [
