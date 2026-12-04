@@ -9,7 +9,14 @@ export async function sendEmail(options: {
   subject: string;
   text: string;
   html?: string;
-  attachments?: { filename: string; content: Buffer }[];
+  replyTo?: string;
+  attachments?: {
+    filename: string;
+    content: Buffer;
+    cid?: string;
+    contentType?: string;
+    contentDisposition?: "inline" | "attachment";
+  }[];
 }): Promise<SendEmailResult> {
   try {
     const host = process.env.SMTP_HOST;
@@ -17,7 +24,7 @@ export async function sendEmail(options: {
     const user = process.env.SMTP_USER;
     const passRaw = process.env.SMTP_PASS;
     const pass = passRaw ? passRaw.replace(/\s+/g, "") : "";
-    const from = process.env.SMTP_FROM;
+    const from = process.env.SMTP_FROM?.trim();
 
     if (!host || !portRaw || !user || !passRaw || !from) {
       return {
@@ -37,19 +44,21 @@ export async function sendEmail(options: {
       port,
       secure,
       auth: { user, pass },
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
+      socketTimeout: 20_000,
       tls: {
-        // allow self-signed certs in dev; Gmail doesn't need this but prevents
-        // "self-signed certificate" errors in some Node versions
         rejectUnauthorized: true,
       },
     });
 
     await transporter.sendMail({
-      from: `"OneClinic Hospital" <${from}>`,
+      from: from.includes("<") ? from : `"One Clinic" <${from}>`,
       to: options.to,
       subject: options.subject,
       text: options.text,
       html: options.html,
+      replyTo: options.replyTo,
       attachments: options.attachments,
     });
 

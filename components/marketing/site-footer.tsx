@@ -29,8 +29,8 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative isolate overflow-hidden bg-[#04161b] text-slate-300">
-      <div aria-hidden="true" className="mk-grid-bg-dark absolute inset-0 -z-10 opacity-40" />
+    <footer className="relative isolate overflow-hidden border-t border-emerald-950 bg-[#173a30] text-slate-300">
+      <div aria-hidden="true" className="mk-grid-bg-dark absolute inset-0 -z-10 opacity-30" />
 
       <Container className="py-16">
         <div className="grid gap-12 md:grid-cols-12">
@@ -45,7 +45,7 @@ export function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="grid size-11 place-items-center rounded-full text-slate-300 ring-1 ring-white/15 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+                    className="grid size-11 place-items-center rounded-full text-slate-300 ring-1 ring-white/15 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <Icon className="size-[18px]" />
                   </a>
@@ -82,13 +82,13 @@ export function SiteFooter() {
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="size-4 shrink-0 text-slate-500" aria-hidden="true" />
-                <a href={`mailto:${brand.email}`} dir="ltr" className="font-medium text-white hover:text-teal-300">
+                <a href={`mailto:${brand.email}`} dir="ltr" className="font-medium text-white hover:text-emerald-300">
                   {brand.email}
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="size-4 shrink-0 text-slate-500" aria-hidden="true" />
-                <a href={brand.phoneHref} dir="ltr" className="font-medium text-white hover:text-teal-300">
+                <a href={brand.phoneHref} dir="ltr" className="font-medium text-white hover:text-emerald-300">
                   {brand.phone}
                 </a>
               </li>
@@ -103,7 +103,7 @@ export function SiteFooter() {
               href={brand.companyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-slate-200 underline-offset-4 transition-colors hover:text-teal-300 hover:underline"
+              className="font-medium text-slate-200 underline-offset-4 transition-colors hover:text-emerald-300 hover:underline"
             >
               {brand.company}
             </a>

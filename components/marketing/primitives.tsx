@@ -16,7 +16,7 @@ export function Container({ className, children }: { className?: string; childre
 export function Reveal({
   children,
   delay = 0,
-  y = 24,
+  y = 20,
   className,
 }: {
   children: ReactNode;
@@ -31,22 +31,23 @@ export function Reveal({
       initial={reduce ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
   );
 }
 
-export function Eyebrow({ children, invert }: { children: ReactNode; invert?: boolean }) {
+/** Small pill label that sits above a section heading. */
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] rtl:text-[13px] rtl:tracking-normal",
-        invert ? "text-teal-300" : "text-teal-700",
+        "inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-100",
+        className,
       )}
     >
-      <span className={cn("h-px w-6", invert ? "bg-teal-300/70" : "bg-teal-600/60")} />
+      <span className="size-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
       {children}
     </span>
   );
@@ -57,46 +58,34 @@ export function SectionHeading({
   title,
   desc,
   align = "center",
-  invert,
   className,
 }: {
   eyebrow?: L;
   title: L;
   desc?: L;
   align?: "center" | "start";
-  invert?: boolean;
   className?: string;
 }) {
   const { t } = useLang();
   return (
-    <div className={cn("max-w-3xl", align === "center" ? "mx-auto text-center" : "text-start", className)}>
-      {eyebrow && <Eyebrow invert={invert}>{t(eyebrow)}</Eyebrow>}
-      <h2
-        className={cn(
-          "mk-heading mt-4 text-3xl sm:text-4xl lg:text-[2.6rem] lg:leading-[1.12]",
-          invert ? "!text-white" : "!text-[#04161b]",
-        )}
-      >
+    <div className={cn("max-w-2xl", align === "center" ? "mx-auto text-center" : "text-start", className)}>
+      {eyebrow && <Eyebrow>{t(eyebrow)}</Eyebrow>}
+      <h2 className="mk-heading mt-5 text-3xl text-slate-950 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
         {t(title)}
       </h2>
-      {desc && (
-        <p className={cn("mt-4 text-base leading-relaxed sm:text-[17px]", invert ? "text-slate-300" : "text-slate-600")}>
-          {t(desc)}
-        </p>
-      )}
+      {desc && <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">{t(desc)}</p>}
     </div>
   );
 }
 
-type Variant = "primary" | "secondary" | "ghost" | "light" | "outlineLight" | "teal";
+type Variant = "primary" | "secondary" | "light" | "outlineLight";
 
 const variantClasses: Record<Variant, string> = {
-  primary: "bg-[#04161b] text-white shadow-lg shadow-[#04161b]/15 hover:bg-[#0b2a31]",
-  secondary: "bg-white text-slate-900 ring-1 ring-slate-200 shadow-sm hover:ring-slate-300 hover:bg-slate-50",
-  ghost: "text-slate-700 hover:bg-slate-100",
-  light: "bg-white text-[#04161b] shadow-lg shadow-black/10 hover:bg-slate-100",
-  outlineLight: "text-white ring-1 ring-white/25 hover:bg-white/10",
-  teal: "bg-[#2CBFAE] text-[#04161b] shadow-lg shadow-teal-500/20 hover:bg-[#4fd1c2]",
+  primary:
+    "bg-[#24684f] text-white shadow-[0_8px_24px_-8px_rgba(36,104,79,0.42)] ring-1 ring-inset ring-emerald-800/10 hover:bg-[#1d5742] hover:shadow-[0_10px_28px_-8px_rgba(36,104,79,0.48)]",
+  secondary: "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50 hover:ring-slate-300",
+  light: "bg-white text-emerald-800 shadow-lg shadow-emerald-950/15 hover:bg-emerald-50",
+  outlineLight: "border border-white/15 bg-white/[0.04] text-white backdrop-blur-sm hover:border-white/25 hover:bg-white/[0.09]",
 };
 
 export function LinkButton({
@@ -117,37 +106,27 @@ export function LinkButton({
   const sizes = {
     sm: "h-9 px-4 text-sm",
     md: "h-11 px-5 text-sm",
-    lg: "h-12 px-7 text-base",
+    lg: "h-[52px] px-6 text-[15px]",
   } as const;
-  const classes = cn(
-    "group/btn inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-all duration-200 outline-none focus-visible:ring-4 focus-visible:ring-teal-500/30",
-    sizes[size],
-    variantClasses[variant],
-    className,
-  );
-  const content = (
-    <>
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group/btn inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-semibold whitespace-nowrap transition-all duration-200 outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30",
+        sizes[size],
+        variantClasses[variant],
+        className,
+      )}
+    >
       {children}
       {arrow && (
         <ArrowRight className="size-4 transition-transform duration-200 group-hover/btn:translate-x-0.5 rtl:rotate-180 rtl:group-hover/btn:-translate-x-0.5" />
       )}
-    </>
-  );
-  if (href.startsWith("mailto:")) {
-    return (
-      <a href={href} className={classes}>
-        {content}
-      </a>
-    );
-  }
-  return (
-    <Link href={href} className={classes}>
-      {content}
     </Link>
   );
 }
 
-/** Browser-style chrome used to frame product previews. Always LTR (it's a UI screenshot). */
+/** Browser-style chrome used to frame product previews. Always LTR (it's a UI preview). */
 export function MockWindow({
   children,
   url = "app.oneclinic.org",
@@ -162,20 +141,20 @@ export function MockWindow({
       dir="ltr"
       lang="en"
       className={cn(
-        "overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-left shadow-2xl shadow-slate-900/10 ring-1 ring-slate-900/5",
+        "overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-left shadow-[0_24px_60px_-24px_rgba(15,23,42,0.20)] ring-1 ring-slate-900/5",
         className,
       )}
     >
-      <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
+      <div className="flex items-center gap-3 border-b border-slate-200/80 bg-[#f7f8f6] px-3 py-2.5 sm:px-4">
         <div className="flex gap-1.5">
-          <span className="size-2.5 rounded-full bg-rose-300" />
-          <span className="size-2.5 rounded-full bg-amber-300" />
-          <span className="size-2.5 rounded-full bg-emerald-300" />
+          <span className="size-2 rounded-full bg-[#e7a49b]" />
+          <span className="size-2 rounded-full bg-[#e9c779]" />
+          <span className="size-2 rounded-full bg-[#81b69a]" />
         </div>
-        <div className="mx-auto flex h-6 w-full max-w-[260px] items-center justify-center rounded-md bg-white px-3 text-[11px] text-slate-400 ring-1 ring-slate-200/70">
+        <div className="mx-auto flex h-5 w-full max-w-[240px] items-center justify-center rounded-md bg-white px-3 text-[9px] text-slate-400 ring-1 ring-slate-200/80">
           {url}
         </div>
-        <div className="w-10" />
+        <div className="w-9" />
       </div>
       {children}
     </div>

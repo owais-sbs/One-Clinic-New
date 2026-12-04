@@ -24,14 +24,19 @@ export function BrandMark({
       aria-hidden="true"
       className={cn("shrink-0", className)}
     >
-      <rect width="32" height="32" rx="8" fill={onDark ? "#ffffff" : "#04161b"} />
+      <rect width="32" height="32" rx="9" fill={onDark ? "#ffffff" : "#24684f"} />
       <path
         d="M23 10.2a9 9 0 1 0 0 11.6"
-        stroke={onDark ? "#04161b" : "#fff"}
+        stroke={onDark ? "#24684f" : "#fff"}
         strokeWidth="3.4"
         strokeLinecap="round"
       />
-      <path d="M16 12.2v7.6M12.2 16h7.6" stroke="#2CBFAE" strokeWidth="2.4" strokeLinecap="round" />
+      <path
+        d="M16 12.2v7.6M12.2 16h7.6"
+        stroke={onDark ? "#24684f" : "#fff"}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -49,7 +54,7 @@ export function Brand({
   const onDark = tone === "light";
   return (
     <Link href="/" className={cn("group inline-flex items-center gap-2.5", className)} aria-label="One Clinic">
-      <BrandMark size={36} onDark={onDark} />
+      <BrandMark size={34} onDark={onDark} />
       <span className="flex flex-col leading-none">
         <span
           className={cn(

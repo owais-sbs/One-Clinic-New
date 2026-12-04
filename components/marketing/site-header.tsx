@@ -21,14 +21,13 @@ const links = [
 export function SiteHeader() {
   const { t } = useLang();
   const pathname = usePathname();
-  // The menu is "open" only for the path it was opened on, so navigating closes it automatically.
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const open = menuPath === pathname;
   const closeMenu = () => setMenuPath(null);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200/70 bg-white/90 backdrop-blur-xl">
-      <Container className="flex h-[68px] items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+      <Container className="flex h-[72px] items-center justify-between gap-4">
         <Brand tone="dark" showTagline={false} />
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
@@ -36,7 +35,7 @@ export function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium text-slate-600 outline-none transition-colors hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-teal-500"
+              className="whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 outline-none transition-colors hover:bg-emerald-50 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-emerald-600"
             >
               {t(link.label)}
             </Link>
@@ -44,7 +43,13 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <LanguageSwitcher tone="dark" className="hidden sm:inline-flex" />
+          <LanguageSwitcher tone="dark" className="hidden lg:inline-flex" />
+          <Link
+            href="/login"
+            className="hidden rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-950 sm:inline-flex"
+          >
+            {t(ui.nav.login)}
+          </Link>
           <LinkButton href="/demo" size="sm" className="hidden sm:inline-flex">
             {t(ui.nav.bookDemo)}
           </LinkButton>
@@ -54,14 +59,13 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={t(ui.nav.menu)}
-            className="grid size-10 place-items-center rounded-full text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 md:hidden"
+            className="grid size-10 place-items-center rounded-xl text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50 md:hidden"
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </Container>
 
-      {/* Mobile navigation */}
       <div
         id="mobile-nav"
         className={cn(
@@ -70,21 +74,28 @@ export function SiteHeader() {
         )}
       >
         <div className="overflow-hidden">
-          <Container className="pb-5 pt-2">
+          <Container className="pb-6 pt-3">
             <div className="grid gap-1">
               {links.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={closeMenu}
-                  className="rounded-xl px-2 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl px-3 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50"
                 >
                   {t(link.label)}
                 </Link>
               ))}
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <LanguageSwitcher className="sm:hidden" />
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5">
+              <LanguageSwitcher tone="dark" className="lg:hidden" />
+              <Link
+                href="/login"
+                onClick={closeMenu}
+                className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
+              >
+                {t(ui.nav.login)}
+              </Link>
               <LinkButton href="/demo" size="sm" arrow>
                 {t(ui.nav.bookDemo)}
               </LinkButton>

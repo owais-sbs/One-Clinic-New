@@ -1,7 +1,17 @@
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo";
 import { marketingMeta } from "@/lib/marketing/content";
-import { Cta, Faq, Features, Hero, Platform, Workflow } from "@/components/marketing/home-sections";
+import {
+  Cta,
+  Faq,
+  Features,
+  Hero,
+  Integrations,
+  Platform,
+  PracticeAreas,
+  Security,
+  Workflow,
+} from "@/components/marketing/home-sections";
 
 export const metadata: Metadata = {
   ...createPageMetadata({
@@ -16,9 +26,12 @@ export default function LandingPage() {
   return (
     <>
       <Hero />
+      <PracticeAreas />
       <Features />
       <Platform />
       <Workflow />
+      <Integrations />
+      <Security />
       <Faq />
       <Cta />
     </>

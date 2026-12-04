@@ -416,11 +416,20 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* ── Marketing site ── */
+/* ── Marketing site: warm white + forest green ── */
+.mk-root {
+  background: #fff;
+}
+
+.mk-root ::selection {
+  background: rgb(36 104 79 / 0.18);
+  color: #173a2f;
+}
+
 .mk-grid-bg {
   background-image:
-    linear-gradient(to right, rgb(15 23 42 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(15 23 42 / 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgb(36 104 79 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(36 104 79 / 0.045) 1px, transparent 1px);
   background-size: 48px 48px;
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 35%, transparent 100%);
   mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 35%, transparent 100%);
@@ -428,27 +437,31 @@
 
 .mk-grid-bg-dark {
   background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 0%, #000 30%, transparent 100%);
-  mask-image: radial-gradient(ellipse 70% 80% at 50% 0%, #000 30%, transparent 100%);
+    linear-gradient(to right, rgb(222 239 223 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(222 239 223 / 0.07) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 20%, #000 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 85% at 50% 20%, #000 25%, transparent 100%);
 }
 
-/* Typography: refined, medium-weight headlines (Onest / IBM Plex Sans Arabic). */
 .mk-root h1,
-.mk-root h2 {
-  font-weight: 500;
-}
-
+.mk-root h2,
 .mk-root h3,
 .mk-root h4 {
   font-weight: 600;
 }
 
 .mk-heading {
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+
+.mk-gradient-text {
+  background-image: linear-gradient(105deg, #24684f 0%, #397b5e 55%, #759876 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Arabic script needs natural joining and a taller line box. */
@@ -460,18 +473,47 @@
   line-height: 1.35;
 }
 
-/* Deep ink-green hero with a teal aurora. */
 .mk-hero-bg {
   background:
-    radial-gradient(60rem 28rem at 50% -8%, rgb(44 191 174 / 0.34), transparent 62%),
-    radial-gradient(34rem 22rem at 92% 18%, rgb(90 169 230 / 0.18), transparent 62%),
-    radial-gradient(30rem 20rem at 6% 30%, rgb(52 211 153 / 0.14), transparent 62%),
-    #04161b;
+    radial-gradient(50rem 30rem at 93% 5%, rgb(186 209 180 / 0.24), transparent 66%),
+    radial-gradient(42rem 28rem at 0% 50%, rgb(225 232 215 / 0.45), transparent 72%),
+    #f7f8f3;
+}
+
+.mk-hero-orb {
+  background: radial-gradient(circle, rgb(95 145 108 / 0.18), rgb(95 145 108 / 0.035) 45%, transparent 70%);
+  filter: blur(8px);
+}
+
+.mk-hero-product {
+  box-shadow:
+    0 32px 72px -38px rgb(28 54 41 / 0.30),
+    0 0 55px -34px rgb(72 117 83 / 0.26),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+.mk-workflow-bg {
+  background:
+    radial-gradient(42rem 24rem at 50% 0%, rgb(213 224 202 / 0.4), transparent 70%),
+    #f4f6f1;
+}
+
+.mk-security-card {
+  background:
+    radial-gradient(30rem 22rem at 90% 0%, rgb(103 151 115 / 0.25), transparent 70%),
+    linear-gradient(145deg, #183d32, #214a3b);
+}
+
+.mk-cta-bg {
+  background:
+    radial-gradient(42rem 25rem at 88% -10%, rgb(188 211 174 / 0.23), transparent 65%),
+    radial-gradient(34rem 20rem at 0% 110%, rgb(89 137 93 / 0.26), transparent 65%),
+    linear-gradient(135deg, #173a30 0%, #214d3d 52%, #2c604b 100%);
 }
 
 .mk-fade-bottom {
-  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
 }
 
 .mk-scrollbar-none {
@@ -483,7 +525,7 @@
 
 @keyframes mk-float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-8px); }
 }
 
 .mk-float {
