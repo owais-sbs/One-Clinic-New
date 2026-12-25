@@ -7,9 +7,10 @@ import { brand, footerContent as fc, ui } from "@/lib/marketing/content";
 import { Brand } from "./brand";
 import { Container } from "./primitives";
 const exploreLinks = [
-  { href: "/#features", label: ui.nav.features },
+  { href: "/#solutions", label: ui.nav.solutions },
   { href: "/#platform", label: ui.nav.platform },
-  { href: "/#how-it-works", label: ui.nav.howItWorks },
+  { href: "/#demo", label: ui.nav.howItWorks },
+  { href: "/#pricing", label: ui.nav.pricing },
   { href: "/#faq", label: ui.nav.faq },
   { href: "/demo", label: ui.nav.bookDemo },
 ];
@@ -29,7 +30,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative isolate overflow-hidden border-t border-emerald-950 bg-[#173a30] text-slate-300">
+    <footer className="relative isolate overflow-hidden border-t border-white/10 bg-[#0f2936] text-slate-300">
       <div aria-hidden="true" className="mk-grid-bg-dark absolute inset-0 -z-10 opacity-30" />
 
       <Container className="py-16">

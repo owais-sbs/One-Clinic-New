@@ -12,9 +12,10 @@ import { Container, LinkButton } from "./primitives";
 import { LanguageSwitcher } from "./language-switcher";
 
 const links = [
-  { href: "/#features", label: ui.nav.features },
+  { href: "/#solutions", label: ui.nav.solutions },
   { href: "/#platform", label: ui.nav.platform },
-  { href: "/#how-it-works", label: ui.nav.howItWorks },
+  { href: "/#demo", label: ui.nav.howItWorks },
+  { href: "/#pricing", label: ui.nav.pricing },
   { href: "/#faq", label: ui.nav.faq },
 ];
 
@@ -50,7 +51,7 @@ export function SiteHeader() {
           >
             {t(ui.nav.login)}
           </Link>
-          <LinkButton href="/demo" size="sm" className="hidden sm:inline-flex">
+          <LinkButton href="/demo" size="sm" className="hidden rounded-full bg-teal-600 hover:bg-teal-700 sm:inline-flex">
             {t(ui.nav.bookDemo)}
           </LinkButton>
           <button

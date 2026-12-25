@@ -1,454 +1,300 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
-  ArrowUpRight,
   Building2,
-  CalendarCheck,
   Check,
   CheckCircle2,
-  ClipboardList,
-  CreditCard,
-  FileText,
+  ChevronDown,
+  Globe,
+  Loader2,
   LockKeyhole,
-  MessageCircle,
+  Mail,
+  MapPin,
+  Pause,
+  Phone,
+  Play,
   Plus,
-  ShieldCheck,
-  Stethoscope,
-  Users,
-  Video,
+  Receipt,
+  Sparkles,
+  X,
 } from "lucide-react";
 import { useLang } from "@/lib/marketing/i18n";
+import { brand } from "@/lib/marketing/content";
 import {
-  ctaSection,
-  faqSection,
-  features,
-  featuresSection,
-  hero,
-  integrationsSection,
-  platformSection,
-  practiceAreas,
-  securitySection,
-  ui,
-  workflow,
-} from "@/lib/marketing/content";
+  contactData,
+  contactFeatureOptions,
+  faqData,
+  finalCtaData,
+  foundationData,
+  heroData,
+  integrationsData,
+  overviewData,
+  pricingData,
+  solutionsData,
+  statsStripData,
+  useCasesData,
+  videoShowcaseData,
+  walkthroughData,
+  type ClinicSide,
+} from "@/lib/marketing/landing-content";
 import { cn } from "@/lib/utils";
-import { Container, LinkButton, Reveal, SectionHeading } from "./primitives";
-import { AdminDashboardMock, DoctorMock } from "./mocks";
+import { Container, Reveal } from "./primitives";
+import { BentoPreview, HeroDualPreview, OverviewCardPreview, WalkthroughStage } from "./landing-previews";
 
-const heroCapabilityIcons = [CalendarCheck, MessageCircle, Video, ShieldCheck];
+function InlineEmailCapture({
+  inputId,
+  source = "hero",
+}: {
+  inputId: string;
+  source?: "hero" | "cta";
+}) {
+  const { t, lang } = useLang();
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed) {
+      router.push("/demo");
+      return;
+    }
+
+    setError(null);
+    setSending(true);
+    try {
+      const res = await fetch("/api/quick-demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed, source, language: lang }),
+      });
+
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        setError(data?.error || "Could not send demo request.");
+        setSending(false);
+        return;
+      }
+
+      router.push(`/demo?email=${encodeURIComponent(trimmed)}`);
+    } catch {
+      setError("Network error. Please try again.");
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="flex w-full max-w-md flex-col items-center">
+      <form
+        onSubmit={onSubmit}
+        className="flex w-full flex-col gap-2 rounded-full border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/5 transition-all focus-within:border-teal-500 focus-within:ring-4 focus-within:ring-teal-500/20 min-[380px]:flex-row min-[380px]:items-center"
+      >
+        <label htmlFor={inputId} className="sr-only">
+          {t(heroData.emailPlaceholder)}
+        </label>
+        <input
+          id={inputId}
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (error) setError(null);
+          }}
+          placeholder={t(heroData.emailPlaceholder)}
+          className="mk-email-input h-11 w-full min-w-0 flex-1 rounded-full bg-transparent ps-4 text-[15px] text-slate-900 placeholder:text-slate-500 focus:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={sending}
+          className="mk-btn-pill mk-btn-emerald h-11 px-5 text-sm disabled:pointer-events-none disabled:opacity-70"
+        >
+          {sending ? <Loader2 className="size-4 animate-spin" /> : null}
+          {t(heroData.ctaLabel)}
+          {!sending && <ArrowRight className="size-4 rtl:rotate-180" />}
+        </button>
+      </form>
+      {error && <p className="mt-2 text-xs font-medium text-rose-600">{error}</p>}
+    </div>
+  );
+}
 
 export function Hero() {
   const { t } = useLang();
 
   return (
-    <section className="mk-hero-bg relative isolate overflow-hidden text-slate-900">
-      <div aria-hidden="true" className="mk-grid-bg absolute inset-0 -z-10 opacity-40" />
-      <div aria-hidden="true" className="mk-hero-orb absolute -end-40 -top-40 -z-10 size-[38rem] rounded-full" />
+    <section className="mk-hero-bg relative isolate flex min-h-[calc(100vh-72px)] items-center overflow-hidden border-b border-slate-200/70 py-12">
+      <Container>
+        <div className="mx-auto max-w-3xl text-center">
+          <Reveal y={8}>
+            <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/95 px-4 py-1.5 text-xs font-semibold text-teal-800 shadow-2xs">
+              <Building2 className="size-3.5 text-teal-600" aria-hidden="true" />
+              {t(heroData.badge)}
+            </span>
+          </Reveal>
 
-      <Container className="relative pb-16 pt-14 sm:pb-20 sm:pt-20 lg:pb-24 lg:pt-24">
-        <div className="grid items-center gap-12 lg:grid-cols-[0.84fr_1.16fr] lg:gap-12 xl:gap-16">
-          <div className="relative z-10 mx-auto max-w-2xl text-center lg:mx-0 lg:text-start">
-            <Reveal y={12}>
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-800/10 bg-white/80 px-3.5 py-2 text-xs font-semibold text-emerald-800 shadow-sm backdrop-blur-md sm:text-[13px]">
-                <Building2 className="size-3.5 text-emerald-700" aria-hidden="true" />
-                {t(hero.badge)}
-              </span>
-            </Reveal>
+          <Reveal delay={0.04}>
+            <h1 className="mk-display mt-6 text-4xl text-slate-950 sm:text-6xl lg:text-[4.25rem]">
+              {t(heroData.title)}
+            </h1>
+          </Reveal>
 
-            <Reveal delay={0.06}>
-              <h1 className="mk-heading mt-7 text-[2.65rem] leading-[1.08] text-slate-950 sm:text-6xl lg:text-[3.7rem] xl:text-[4.25rem]">
-                {t(hero.title)}{" "}
-                <span className="mk-gradient-text block pb-1">{t(hero.accent)}</span>
-              </h1>
-            </Reveal>
+          <Reveal delay={0.08}>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+              {t(heroData.subtitle)}
+            </p>
+          </Reveal>
 
-            <Reveal delay={0.12}>
-              <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8 lg:mx-0">
-                {t(hero.subtitle)}
-              </p>
-            </Reveal>
-
-            <Reveal delay={0.18}>
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
-                <LinkButton href="/demo" size="lg" arrow className="w-full sm:w-auto">
-                  {t(hero.primaryCta)}
-                </LinkButton>
-                <LinkButton href="/#platform" variant="secondary" size="lg" className="w-full sm:w-auto">
-                  {t(hero.secondaryCta)}
-                </LinkButton>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.22}>
-              <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[13px] text-slate-600 lg:justify-start">
-                {hero.highlights.map((item) => (
-                  <li key={item.en} className="flex items-center gap-2">
-                    <Check className="size-3.5 text-emerald-700" aria-hidden="true" />
-                    {t(item)}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-
-          <Reveal delay={0.12} y={28} className="relative mx-auto w-full max-w-3xl lg:mx-0 lg:max-w-none">
-            <div aria-hidden="true" className="absolute inset-8 -z-10 rounded-full bg-emerald-700/10 blur-[80px]" />
-            <div className="mk-hero-product relative rounded-[1.4rem] border border-white/80 bg-white/75 p-1.5 shadow-2xl backdrop-blur-sm sm:p-2">
-              <AdminDashboardMock className="!rounded-[1rem] !shadow-none" />
+          <Reveal delay={0.12}>
+            <div className="mt-8 flex flex-col items-center gap-3">
+              <InlineEmailCapture inputId="hero-email" source="hero" />
+              <p className="text-xs text-slate-500">{t(heroData.trialNote)}</p>
             </div>
+          </Reveal>
 
-            <div className="mk-float pointer-events-none absolute -bottom-7 -start-5 z-20 hidden w-56 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10 sm:block lg:-start-8">
-              <div className="flex items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100">
-                  <CalendarCheck className="size-4" aria-hidden="true" />
+          <Reveal delay={0.16}>
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-600">
+              {[
+                heroData.leftCard.eyebrow,
+                heroData.rightCard.eyebrow,
+                solutionsData.tabs.operations,
+              ].map((item) => (
+                <span
+                  key={item.en}
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3.5 py-1.5 shadow-2xs"
+                >
+                  <Check className="size-3.5 text-teal-600" />
+                  {t(item)}
                 </span>
-                <div>
-                  <p className="text-xs font-semibold text-slate-900">Appointment confirmed</p>
-                  <p className="mt-1 text-[10px] text-slate-500">Today · 10:30 AM</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mk-float mk-float-delay pointer-events-none absolute -end-4 -top-6 z-20 hidden items-center gap-2.5 rounded-full border border-slate-200 bg-white px-4 py-2.5 shadow-lg shadow-slate-900/10 xl:flex">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/50" />
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
-              </span>
-              <span className="text-[11px] font-medium text-slate-700">One workspace for your clinic</span>
+              ))}
             </div>
           </Reveal>
         </div>
       </Container>
-
-      <div className="border-t border-emerald-900/10 bg-white/75">
-        <Container className="flex flex-col items-center justify-between gap-4 py-5 sm:flex-row">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-slate-500">{t(hero.workspace)}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600 sm:gap-x-8">
-            {hero.capabilities.map((capability, index) => {
-              const Icon = heroCapabilityIcons[index];
-              return (
-                <span key={capability.en} className="flex items-center gap-2">
-                  <Icon className="size-3.5 text-emerald-700" aria-hidden="true" />
-                  {t(capability)}
-                </span>
-              );
-            })}
-          </div>
-        </Container>
-      </div>
     </section>
   );
 }
 
-export function PracticeAreas() {
+export function HeroShowcase() {
   const { t } = useLang();
+  const [activeSide, setActiveSide] = useState<ClinicSide>("operations");
+
   return (
-    <section className="border-b border-slate-200/80 bg-white">
-      <Container className="py-8 sm:py-10">
-        <p className="text-center text-sm font-medium text-slate-500">{t(practiceAreas.label)}</p>
-        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 sm:gap-x-10">
-          {practiceAreas.items.map((item) => (
-            <li key={item.en} className="flex items-center gap-2 text-sm font-medium text-slate-600">
-              <span className="size-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
-              {t(item)}
-            </li>
-          ))}
-        </ul>
+    <section className="border-b border-slate-200/70 bg-white py-12 md:py-14">
+      <Container>
+        <div className="mb-4 grid gap-3 sm:grid-cols-2">
+          {(["operations", "doctors"] as const).map((side) => {
+            const card = side === "operations" ? heroData.leftCard : heroData.rightCard;
+            const isSelected = activeSide === side;
+            return (
+              <button
+                key={side}
+                type="button"
+                onClick={() => setActiveSide(side)}
+                className={cn(
+                  "rounded-2xl border px-5 py-3.5 text-start transition-all duration-200",
+                  isSelected
+                    ? "border-teal-500 bg-teal-50/40 shadow-sm"
+                    : "border-slate-200/80 bg-slate-50/50 hover:bg-slate-50",
+                )}
+              >
+                <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">{t(card.eyebrow)}</p>
+                <p className="mt-0.5 text-base font-semibold text-slate-950">{t(card.title)}</p>
+              </button>
+            );
+          })}
+        </div>
+        <HeroDualPreview activeSide={activeSide} />
       </Container>
     </section>
   );
 }
 
-function FeaturePreview({ id }: { id: string }) {
-  const shell = "mt-6 rounded-xl border border-slate-200/80 bg-[#f8f9f7] p-3.5";
-
-  if (id === "booking") {
-    return (
-      <div className={shell}>
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-slate-700">Today’s schedule</span>
-          <span className="rounded-md bg-white px-2 py-1 text-[9px] font-medium text-slate-400 ring-1 ring-slate-200">View calendar</span>
-        </div>
-        <div className="space-y-2">
-          {[
-            ["09:00", "General consultation", "Confirmed"],
-            ["10:30", "Follow-up visit", "Checked in"],
-          ].map(([time, title, status], index) => (
-            <div key={time} className="flex items-center gap-3 rounded-xl border border-slate-200/70 bg-white p-2.5 shadow-sm">
-              <span className="text-[10px] font-semibold text-slate-500">{time}</span>
-              <span className={cn("h-7 w-1 rounded-full", index === 0 ? "bg-emerald-600" : "bg-emerald-300")} />
-              <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-slate-700">{title}</span>
-              <span className="hidden rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-medium text-emerald-600 min-[420px]:block">{status}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (id === "dashboard") {
-    return (
-      <div className="mt-6 flex h-[118px] items-end gap-2 rounded-xl border border-slate-200/80 bg-[#f8f9f7] px-5 pb-4 pt-6">
-        {[42, 62, 48, 76, 58, 88, 72, 94].map((height, index) => (
-          <div key={index} className="flex h-full flex-1 items-end rounded-md bg-white">
-            <div
-              className={cn("w-full rounded-md", index > 5 ? "bg-emerald-600" : "bg-emerald-200")}
-              style={{ height: `${height}%` }}
-            />
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (id === "patients") {
-    return (
-      <div className={shell}>
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-semibold text-slate-700">Recent patients</span>
-          <span className="text-[9px] text-slate-400">View directory</span>
-        </div>
-        <div className="mt-2.5 space-y-2">
-          {[
-            ["AM", "Aisha Malik", "Last visit · 12 Nov"],
-            ["JR", "James Rivera", "Last visit · 10 Nov"],
-          ].map(([initials, name, visit]) => (
-            <div key={name} className="flex items-center gap-2.5 rounded-lg border border-slate-200/80 bg-white px-2.5 py-2">
-              <span className="grid size-7 place-items-center rounded-full bg-[#e6eee8] text-[8px] font-semibold text-emerald-800">{initials}</span>
-              <span className="min-w-0 flex-1 truncate text-[9px] font-medium text-slate-700">{name}</span>
-              <span className="hidden text-[8px] text-slate-400 min-[420px]:block">{visit}</span>
-              <Users className="size-3 text-slate-400" aria-hidden="true" />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (id === "doctor") {
-    return (
-      <div className={shell}>
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-semibold text-slate-700">Care team</span>
-          <span className="text-[9px] text-slate-400">View doctors</span>
-        </div>
-        <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-slate-200/80 bg-white p-2.5">
-          <span className="grid size-8 place-items-center rounded-full bg-[#e6eee8] text-[9px] font-semibold text-emerald-800">EC</span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[10px] font-semibold text-slate-700">Dr. Emily Chen</p>
-            <p className="mt-0.5 truncate text-[9px] text-slate-400">General practice · Available</p>
-          </div>
-          <Stethoscope className="size-3.5 text-emerald-700" aria-hidden="true" />
-        </div>
-      </div>
-    );
-  }
-
-  if (id === "scheduling") {
-    return (
-      <div className={shell}>
-        <div className="flex items-center justify-between text-[9px] text-slate-400">
-          {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => (
-            <span key={`${day}-${index}`} className={cn("grid size-6 place-items-center rounded-full", index === 2 && "bg-emerald-700 font-semibold text-white")}>{day}</span>
-          ))}
-        </div>
-        <div className="mt-3 grid grid-cols-7 gap-1">
-          {[2, 3, 1, 4, 3, 1, 0].map((count, index) => (
-            <div key={index} className="flex h-8 items-end justify-center gap-0.5">
-              {Array.from({ length: count }).map((_, slot) => (
-                <span key={slot} className={cn("h-2 w-1 rounded-full", index === 2 ? "bg-emerald-600" : "bg-emerald-200")} />
-              ))}
-            </div>
-          ))}
-        </div>
-        <p className="mt-1 text-center text-[9px] text-slate-400">Weekly doctor availability</p>
-      </div>
-    );
-  }
-
-  if (id === "services") {
-    return (
-      <div className={shell}>
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-semibold text-slate-700">Clinic services</span>
-          <ClipboardList className="size-3.5 text-slate-400" aria-hidden="true" />
-        </div>
-        <div className="mt-2.5 grid grid-cols-2 gap-2">
-          {[
-            ["General consultation", "$85"],
-            ["Follow-up visit", "$60"],
-          ].map(([service, fee]) => (
-            <div key={service} className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-2">
-              <p className="truncate text-[9px] font-medium text-slate-600">{service}</p>
-              <p className="mt-1 text-[10px] font-semibold text-slate-800">{fee}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (id === "payments") {
-    return (
-      <div className={shell}>
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-semibold text-slate-700">Recent payments</span>
-          <CreditCard className="size-3.5 text-slate-400" aria-hidden="true" />
-        </div>
-        <div className="mt-2.5 space-y-2">
-          {[
-            ["Consultation · A. Patel", "$85.00"],
-            ["Follow-up · M. Lee", "$60.00"],
-          ].map(([label, amount]) => (
-            <div key={label} className="flex items-center justify-between rounded-lg border border-slate-200/80 bg-white px-2.5 py-2">
-              <span className="truncate text-[9px] text-slate-600">{label}</span>
-              <span className="ms-2 shrink-0 text-[9px] font-semibold text-slate-800">{amount}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (id === "whatsapp") {
-    return (
-      <div className={cn(shell, "space-y-2")}>
-        <div className="flex items-center gap-2">
-          <span className="grid size-6 place-items-center rounded-full bg-emerald-100 text-emerald-800">
-            <MessageCircle className="size-3" aria-hidden="true" />
-          </span>
-          <span className="text-[9px] font-semibold text-slate-600">Appointment reminder</span>
-          <span className="ms-auto text-[8px] text-slate-400">10:24 AM</span>
-        </div>
-        <div className="ms-8 rounded-lg rounded-tl-sm bg-white px-3 py-2 text-[9px] leading-4 text-slate-600 ring-1 ring-slate-200/80">
-          Your appointment is confirmed for tomorrow at 10:30 AM.
-        </div>
-      </div>
-    );
-  }
-
-  if (id === "video") {
-    return (
-      <div className={cn(shell, "flex items-center gap-3")}>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e6eee8] text-emerald-800">
-          <Video className="size-4" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold text-slate-700">Virtual consultation</p>
-          <p className="mt-1 text-[9px] text-slate-400">Dr. Chen · Today, 2:30 PM</p>
-        </div>
-        <span className="rounded-md bg-emerald-700 px-2.5 py-1.5 text-[9px] font-semibold text-white">Join visit</span>
-      </div>
-    );
-  }
-
-  if (id === "prescriptions") {
-    return (
-      <div className={cn(shell, "flex items-center gap-3")}>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-emerald-800 ring-1 ring-slate-200">
-          <FileText className="size-4" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold text-slate-700">Digital prescription</p>
-          <p className="mt-1 truncate text-[9px] text-slate-400">Patient record · Signed by doctor</p>
-        </div>
-        <CheckCircle2 className="size-4 shrink-0 text-emerald-700" aria-hidden="true" />
-      </div>
-    );
-  }
-
-  return null;
-}
-
-const featureLayouts = [
-  "lg:col-span-7",
-  "lg:col-span-5",
-  "lg:col-span-4",
-  "lg:col-span-4",
-  "lg:col-span-4",
-  "lg:col-span-4",
-  "lg:col-span-4",
-  "lg:col-span-4",
-  "lg:col-span-6",
-  "lg:col-span-6",
-];
-
-export function Features() {
+export function Solutions() {
   const { t } = useLang();
+  const [side, setSide] = useState<ClinicSide>("operations");
+  const cards = solutionsData.cards[side];
+
   return (
-    <section id="features" className="scroll-mt-20 bg-[#f5f7f3] py-14 sm:py-20 lg:py-28">
+    <section id="solutions" className="relative bg-white py-12 md:py-16">
       <Container>
-        <Reveal>
-          <SectionHeading eyebrow={featuresSection.eyebrow} title={featuresSection.title} desc={featuresSection.desc} />
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <h2 className="mk-title text-3xl text-slate-950 sm:text-5xl">{t(solutionsData.title)}</h2>
+          <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">{t(solutionsData.subtitle)}</p>
+
+          <div className="mt-8 inline-flex rounded-full border border-slate-200 bg-slate-100 p-1">
+            {(["operations", "doctors"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setSide(key)}
+                className={cn(
+                  "rounded-full px-5 py-2.5 text-sm font-semibold transition-all",
+                  side === key
+                    ? "bg-white text-slate-950 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900",
+                )}
+              >
+                {t(solutionsData.tabs[key])}
+              </button>
+            ))}
+          </div>
         </Reveal>
 
-        <ul className="mt-10 grid gap-4 sm:mt-12 sm:gap-5 lg:mt-14 md:grid-cols-2 lg:grid-cols-12">
-          {features.map((feature, index) => (
-            <li key={feature.id} className={cn("md:col-span-1", featureLayouts[index])}>
-              <Reveal delay={(index % 3) * 0.05} y={16} className="h-full">
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-[0_20px_50px_-24px_rgba(36,104,79,0.18)] sm:p-7">
-                  <div aria-hidden="true" className="absolute -end-16 -top-16 size-36 rounded-full bg-emerald-100/0 blur-3xl transition-colors duration-300 group-hover:bg-emerald-100/70" />
-                  <div className="relative flex items-start justify-between gap-4">
-                    <span className="grid size-11 place-items-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-100 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">
-                      <feature.icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <ArrowUpRight className="size-4 text-slate-300 transition-colors group-hover:text-emerald-500" aria-hidden="true" />
-                  </div>
-                  <h3 className="relative mt-5 text-lg font-semibold text-slate-900">{t(feature.name)}</h3>
-                  <p className="relative mt-2 text-sm leading-6 text-slate-600">{t(feature.desc)}</p>
-                  <FeaturePreview id={feature.id} />
-                </article>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={side}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+            className="mt-8 grid gap-5 md:grid-cols-6"
+          >
+            {cards.map((card, i) => (
+              <motion.div
+                key={card.title.en}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.4, delay: i * 0.05 }}
+                whileHover={{ y: -4 }}
+                className={cn(
+                  "flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs transition-shadow hover:border-teal-200 hover:shadow-lg hover:shadow-teal-950/5 sm:p-7",
+                  card.wide ? "md:col-span-3" : "md:col-span-2",
+                )}
+              >
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight text-slate-950">{t(card.title)}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{t(card.desc)}</p>
+                </div>
+                <BentoPreview kind={card.kind} />
+              </motion.div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </Container>
     </section>
   );
 }
 
-export function Platform() {
+export function StatsStrip() {
   const { t } = useLang();
-  return (
-    <section id="platform" className="scroll-mt-20 bg-white py-14 sm:py-20 lg:py-28">
-      <Container>
-        <Reveal>
-          <SectionHeading eyebrow={platformSection.eyebrow} title={platformSection.title} align="start" />
-        </Reveal>
 
-        <div className="mt-10 space-y-5 sm:mt-12 sm:space-y-6 lg:mt-14">
-          {platformSection.items.map((item, index) => (
-            <Reveal key={item.id} delay={0.05}>
-              <article className="grid items-center gap-6 overflow-hidden rounded-[1.5rem] border border-slate-200/90 bg-[#f7f8f5] p-5 sm:gap-8 sm:p-8 lg:grid-cols-12 lg:gap-12 lg:p-12">
-                <div className={cn("lg:col-span-4", index % 2 === 1 && "lg:order-2")}>
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">
-                    <span className="grid size-9 place-items-center rounded-xl bg-emerald-600 text-white shadow-sm shadow-emerald-600/20">
-                      <item.icon className="size-4" aria-hidden="true" />
-                    </span>
-                    {t(item.name)}
-                  </span>
-                  <h3 className="mk-heading mt-6 text-2xl text-slate-950 sm:text-[2rem] sm:leading-tight">
-                    {t(item.title)}
-                  </h3>
-                  <p className="mt-4 text-[15px] leading-7 text-slate-600">{t(item.desc)}</p>
-                  <ul className="mt-6 space-y-3.5">
-                    {item.points.map((point) => (
-                      <li key={point.en} className="flex items-start gap-3 text-sm text-slate-700">
-                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
-                        {t(point)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className={cn("relative lg:col-span-8", index % 2 === 1 && "lg:order-1")}>
-                  <div aria-hidden="true" className="absolute inset-10 rounded-full bg-emerald-300/20 blur-[70px]" />
-                  <div className="relative rounded-[1.1rem] border border-slate-200 bg-white p-2 shadow-sm sm:p-3">
-                    {item.id === "admin" ? <AdminDashboardMock /> : <DoctorMock />}
-                  </div>
-                  <p className="relative mt-3 text-center text-[11px] text-slate-400">{t(ui.illustrative)}</p>
-                </div>
-              </article>
+  return (
+    <section className="mk-dark relative overflow-hidden py-10 md:py-14">
+      <Container>
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+          {statsStripData.map((stat, i) => (
+            <Reveal key={stat.label.en} delay={i * 0.06} className="text-center md:text-start">
+              <p className="mk-display text-4xl text-teal-400 sm:text-5xl">{stat.value}</p>
+              <p className="mt-2 text-sm text-[#a8b7d0]">{t(stat.label)}</p>
             </Reveal>
           ))}
         </div>
@@ -457,43 +303,310 @@ export function Platform() {
   );
 }
 
-export function Workflow() {
+export function Overview() {
   const { t } = useLang();
+
   return (
-    <section id="how-it-works" className="mk-workflow-bg relative isolate scroll-mt-20 overflow-hidden py-14 sm:py-20 lg:py-28">
-      <div aria-hidden="true" className="mk-grid-bg absolute inset-0 -z-10 opacity-50" />
+    <section id="platform" className="mk-canvas relative py-12 md:py-16">
       <Container>
-        <Reveal>
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-800/10 bg-white/80 px-3 py-1.5 text-xs font-semibold text-emerald-800">
-              <span className="size-1.5 rounded-full bg-emerald-700" />
-              {t(workflow.eyebrow)}
-            </span>
-            <h2 className="mk-heading mt-5 text-3xl text-slate-950 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">{t(workflow.title)}</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">{t(workflow.desc)}</p>
-          </div>
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <h2 className="mk-title text-3xl text-slate-950 sm:text-5xl">{t(overviewData.title)}</h2>
+          <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">{t(overviewData.subtitle)}</p>
         </Reveal>
 
-        <ol className="relative mt-10 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:mt-14 lg:grid-cols-4">
-          {workflow.steps.map((step, index) => (
-            <li key={step.title.en} className="relative">
-              <Reveal delay={index * 0.06} y={16} className="h-full">
-                <div className="group h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg hover:shadow-emerald-950/5">
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-sm font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-100">
-                      0{index + 1}
-                    </span>
-                    {index < workflow.steps.length - 1 && (
-                      <ArrowRight className="hidden size-4 text-emerald-500 lg:block rtl:rotate-180" aria-hidden="true" />
-                    )}
-                  </div>
-                  <h3 className="mt-6 text-base font-semibold text-slate-900">{t(step.title)}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{t(step.desc)}</p>
-                </div>
-              </Reveal>
-            </li>
+        <div className="mt-8 grid gap-6 lg:grid-cols-3">
+          {overviewData.cards.map((card, i) => (
+            <motion.div
+              key={card.title.en}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.45, delay: i * 0.08 }}
+              whileHover={{ y: -4 }}
+              className="flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs transition-shadow hover:border-teal-200 hover:shadow-lg hover:shadow-teal-950/5 sm:p-7"
+            >
+              <div>
+                <h3 className="text-xl font-semibold tracking-tight text-slate-950">{t(card.title)}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{t(card.desc)}</p>
+              </div>
+              <OverviewCardPreview kind={card.kind} />
+            </motion.div>
           ))}
-        </ol>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+export function Walkthrough() {
+  const { t } = useLang();
+  const [chapter, setChapter] = useState(0);
+  const [playing, setPlaying] = useState(true);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => {
+      setChapter((prev) => (prev + 1) % walkthroughData.chapters.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [playing]);
+
+  return (
+    <section id="demo" className="relative bg-white py-12 md:py-16">
+      <Container>
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <Reveal className="max-w-2xl">
+            <h2 className="mk-title text-3xl text-slate-950 sm:text-5xl">{t(walkthroughData.title)}</h2>
+            <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">{t(walkthroughData.subtitle)}</p>
+          </Reveal>
+          <button
+            type="button"
+            onClick={() => setPlaying((p) => !p)}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+          >
+            {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+            {playing ? "Pause" : "Play"}
+          </button>
+        </div>
+
+        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {walkthroughData.chapters.map((ch, idx) => {
+            const active = idx === chapter;
+            return (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => {
+                  setChapter(idx);
+                  setPlaying(false);
+                }}
+                className={cn(
+                  "rounded-2xl border p-4 text-start transition-all duration-200",
+                  active
+                    ? "border-teal-500 bg-teal-50/70 shadow-xs"
+                    : "border-slate-200 bg-white hover:border-slate-300",
+                )}
+              >
+                <span className={cn("text-xs font-semibold", active ? "text-teal-700" : "text-slate-400")}>
+                  {t(ch.step)}
+                </span>
+                <p className="mt-1 text-sm font-semibold text-slate-950">{t(ch.title)}</p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">{t(ch.desc)}</p>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-8">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={chapter}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.25 }}
+            >
+              <WalkthroughStage chapterIndex={chapter} />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+export function Foundation() {
+  const { t } = useLang();
+
+  return (
+    <section id="foundation" className="mk-dark relative overflow-hidden py-12 md:py-16">
+      <Container>
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <h2 className="mk-title text-3xl text-white sm:text-5xl">{t(foundationData.title)}</h2>
+          <p className="mt-4 text-base leading-7 text-[#a8b7d0] sm:text-lg">{t(foundationData.subtitle)}</p>
+        </Reveal>
+
+        <div className="mt-8 grid gap-5 md:grid-cols-6">
+          {foundationData.cards.map((card, i) => (
+            <motion.div
+              key={card.title.en}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.45, delay: i * 0.06 }}
+              whileHover={{ y: -4 }}
+              className={cn(
+                "flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0d1628] p-6 transition-colors hover:border-teal-400/35 sm:p-7",
+                card.wide ? "md:col-span-3" : "md:col-span-2",
+              )}
+            >
+              <div>
+                <h3 className="text-xl font-semibold text-white">{t(card.title)}</h3>
+                <p className="mt-2 text-sm leading-6 text-[#a8b7d0]">{t(card.desc)}</p>
+              </div>
+
+              <div dir="ltr" className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left">
+                {card.kind === "analytics" && (
+                  <div className="space-y-2.5">
+                    {[
+                      { name: "Dermatology Consults", pct: "84%", val: "$3,420" },
+                      { name: "Cardiology & ECG", pct: "62%", val: "$2,890" },
+                      { name: "Video Follow-ups", pct: "48%", val: "$1,540" },
+                    ].map((row) => (
+                      <div key={row.name}>
+                        <div className="flex justify-between text-xs text-slate-300">
+                          <span>{row.name}</span>
+                          <span className="font-semibold text-teal-400">{row.val}</span>
+                        </div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
+                          <div className="h-full rounded-full bg-teal-400" style={{ width: row.pct }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {card.kind === "patients" && (
+                  <div className="space-y-2 text-xs">
+                    {[
+                      { init: "A", name: "Amal Al-Harbi", visits: "12 visits" },
+                      { init: "O", name: "Omar Al-Qahtani", visits: "8 visits" },
+                      { init: "L", name: "Lina Mansoor", visits: "5 visits" },
+                    ].map((p) => (
+                      <div key={p.name} className="flex items-center justify-between rounded-lg bg-white/[0.04] px-3 py-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="grid size-6 place-items-center rounded-full bg-teal-500/20 text-[10px] font-semibold text-teal-300">
+                            {p.init}
+                          </span>
+                          <span className="font-medium text-white">{p.name}</span>
+                        </div>
+                        <span className="text-slate-400">{p.visits}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {card.kind === "bilingual" && (
+                  <div className="flex items-center justify-between text-xs text-slate-300">
+                    <span className="inline-flex items-center gap-2">
+                      <Globe className="size-4 text-teal-400" />
+                      English · العربية (RTL)
+                    </span>
+                    <span className="rounded-full bg-teal-500/20 px-2.5 py-0.5 font-semibold text-teal-300">
+                      Instant
+                    </span>
+                  </div>
+                )}
+
+                {card.kind === "audit" && (
+                  <div className="flex items-center justify-between text-xs text-slate-300">
+                    <span className="inline-flex items-center gap-2">
+                      <LockKeyhole className="size-4 text-teal-400" />
+                      Slot rescheduled · 10:14 AM
+                    </span>
+                    <span className="text-slate-400">Logged</span>
+                  </div>
+                )}
+
+                {card.kind === "tax" && (
+                  <div className="flex items-center justify-between text-xs text-slate-300">
+                    <span className="inline-flex items-center gap-2">
+                      <Receipt className="size-4 text-teal-400" />
+                      VAT / Tax Invoice #4821
+                    </span>
+                    <span className="font-semibold text-teal-400">Auto PDF</span>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+export function UseCases() {
+  const { t } = useLang();
+  const [selected, setSelected] = useState(0);
+  const current = useCasesData.items[selected];
+
+  return (
+    <section id="use-cases" className="mk-canvas py-12 md:py-16">
+      <Container>
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <h2 className="mk-title text-3xl text-slate-950 sm:text-5xl">{t(useCasesData.title)}</h2>
+          <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">{t(useCasesData.subtitle)}</p>
+        </Reveal>
+
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">
+          <div className="space-y-3 lg:col-span-5">
+            {useCasesData.items.map((item, idx) => {
+              const active = idx === selected;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelected(idx)}
+                  className={cn(
+                    "w-full rounded-2xl border p-5 text-start transition-all duration-200",
+                    active
+                      ? "border-teal-500 bg-white shadow-md shadow-teal-950/5"
+                      : "border-slate-200/80 bg-white/60 hover:bg-white",
+                  )}
+                >
+                  <h3 className="text-base font-semibold text-slate-950">{t(item.title)}</h3>
+                  <p className="mt-1.5 text-sm leading-6 text-slate-600">{t(item.desc)}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="lg:col-span-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={current.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.25 }}
+                dir="ltr"
+                className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8"
+              >
+                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">Clinic Scenario</p>
+                    <p className="mt-1 text-lg font-semibold text-slate-950">{current.doctor}</p>
+                  </div>
+                  <span className="rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-800">
+                    Active Schedule
+                  </span>
+                </div>
+
+                <div className="mt-6 grid grid-cols-3 gap-3">
+                  {current.stats.map((s) => (
+                    <div key={s.label.en} className="rounded-2xl bg-slate-50 p-4">
+                      <p className="text-xs text-slate-500">{t(s.label)}</p>
+                      <p className="mt-1 text-2xl font-semibold text-slate-950">{s.value}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 space-y-2.5">
+                  {current.slots.map((slot) => (
+                    <div
+                      key={slot}
+                      className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3 text-sm"
+                    >
+                      <span className="font-medium text-slate-800">{slot}</span>
+                      <CheckCircle2 className="size-4 text-teal-600" />
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
       </Container>
     </section>
   );
@@ -501,93 +614,212 @@ export function Workflow() {
 
 export function Integrations() {
   const { t } = useLang();
+
   return (
-    <section className="bg-[#f5f7f3] py-14 sm:py-20 lg:py-28">
+    <section id="integrations" className="bg-white py-12 md:py-16">
       <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <Reveal>
-            <SectionHeading eyebrow={integrationsSection.eyebrow} title={integrationsSection.title} desc={integrationsSection.desc} align="start" />
-            <div className="mt-7 flex items-center gap-3 text-sm font-medium text-slate-600">
-              <span className="grid size-8 place-items-center rounded-lg bg-emerald-100 text-emerald-700"><Check className="size-4" /></span>
-              {t(ui.connectedWorkflow)}
-            </div>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {integrationsSection.items.map((item, index) => (
-                <div
-                  key={item.id}
-                  className={cn(
-                    "flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm",
-                    index === integrationsSection.items.length - 1 && "sm:col-span-2",
-                  )}
-                >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100">
-                    <item.icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-900">{item.name}</p>
-                    <p className="mt-1 text-xs text-slate-500">{t(item.detail)}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Reveal>
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <h2 className="mk-title text-3xl text-slate-950 sm:text-5xl">{t(integrationsData.title)}</h2>
+          <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">{t(integrationsData.subtitle)}</p>
+        </Reveal>
+
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {integrationsData.groups.map((group, idx) => (
+            <Reveal
+              key={group.heading.en}
+              delay={idx * 0.08}
+              className="rounded-3xl border border-slate-200/90 bg-slate-50/60 p-6 sm:p-8"
+            >
+              <h3 className="text-lg font-semibold text-slate-950">{t(group.heading)}</h3>
+              <div className="mt-5 space-y-3">
+                {group.items.map((item) => (
+                  <motion.div
+                    key={typeof item.name === "string" ? item.name : item.name.en}
+                    whileHover={{ x: 4 }}
+                    transition={{ duration: 0.15 }}
+                    className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-2xs"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-10 place-items-center rounded-xl bg-teal-50 text-xs font-bold text-teal-700 ring-1 ring-teal-200/80">
+                        {item.code}
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-slate-950">
+                          {typeof item.name === "string" ? item.name : t(item.name)}
+                        </p>
+                        <p className="text-xs text-slate-500">{t(item.badge)}</p>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-700">
+                      Ready
+                    </span>
+                  </motion.div>
+                ))}
+              </div>
+            </Reveal>
+          ))}
         </div>
       </Container>
     </section>
   );
 }
 
-export function Security() {
+export function Pricing() {
   const { t } = useLang();
-  return (
-    <section className="bg-white py-14 sm:py-20 lg:py-28">
-      <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <Reveal>
-            <SectionHeading eyebrow={securitySection.eyebrow} title={securitySection.title} desc={securitySection.desc} align="start" />
-            <ul className="mt-8 grid gap-x-7 gap-y-6 sm:mt-10 sm:grid-cols-2 sm:gap-y-8">
-              {securitySection.points.map((point) => (
-                <li key={point.title.en}>
-                  <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-100">
-                    <point.icon className="size-4.5" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-4 text-sm font-semibold text-slate-900">{t(point.title)}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{t(point.desc)}</p>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
+  const [annual, setAnnual] = useState(true);
 
-          <Reveal delay={0.1}>
-            <div className="mk-security-card relative isolate overflow-hidden rounded-[1.5rem] p-5 shadow-xl shadow-emerald-950/15 sm:p-8 lg:p-10">
-              <div aria-hidden="true" className="mk-grid-bg-dark absolute inset-0 -z-10 opacity-40" />
-              <div className="flex items-center justify-between">
-                <span className="grid size-12 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-400/20">
-                  <LockKeyhole className="size-5" aria-hidden="true" />
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-medium text-emerald-300">
-                  <span className="size-1.5 rounded-full bg-emerald-400" />
-                  {t(ui.protectedWorkspace)}
-                </span>
-              </div>
-              <h3 className="mk-heading mt-8 text-2xl !text-white sm:text-3xl">{t(ui.securityTitle)}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-400">{t(ui.securityDesc)}</p>
-              <div className="mt-8 space-y-3">
-                {securitySection.points.slice(0, 3).map((point) => (
-                  <div key={point.title.en} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] p-4">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-emerald-500/15 text-emerald-300">
-                      <point.icon className="size-4" aria-hidden="true" />
-                    </span>
-                    <span className="flex-1 text-sm font-medium text-slate-200">{t(point.title)}</span>
-                    <Check className="size-4 text-emerald-300" aria-hidden="true" />
+  return (
+    <section id="pricing" className="mk-canvas py-12 md:py-16">
+      <Container>
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <h2 className="mk-title text-3xl text-slate-950 sm:text-5xl">{t(pricingData.title)}</h2>
+          <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">{t(pricingData.subtitle)}</p>
+
+          <div className="mt-8 inline-flex rounded-full border border-slate-200 bg-white p-1 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setAnnual(false)}
+              className={cn(
+                "rounded-full px-5 py-2 text-sm font-semibold transition-all",
+                !annual ? "bg-slate-900 text-white" : "text-slate-600 hover:text-slate-950",
+              )}
+            >
+              {t(pricingData.billing.monthly)}
+            </button>
+            <button
+              type="button"
+              onClick={() => setAnnual(true)}
+              className={cn(
+                "rounded-full px-5 py-2 text-sm font-semibold transition-all",
+                annual ? "bg-teal-600 text-white" : "text-slate-600 hover:text-slate-950",
+              )}
+            >
+              {t(pricingData.billing.annual)}
+            </button>
+          </div>
+        </Reveal>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-3">
+          {pricingData.plans.map((plan, i) => {
+            const price = annual
+              ? typeof plan.annualPrice === "string"
+                ? plan.annualPrice
+                : t(plan.annualPrice)
+              : typeof plan.monthlyPrice === "string"
+                ? plan.monthlyPrice
+                : t(plan.monthlyPrice);
+            const isCustom = price === "Custom" || price === "مخصص";
+
+            return (
+              <motion.div
+                key={plan.name.en}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.45, delay: i * 0.08 }}
+                whileHover={{ y: -5 }}
+                className={cn(
+                  "relative flex flex-col justify-between rounded-3xl border p-7 transition-shadow sm:p-8",
+                  plan.recommended
+                    ? "border-teal-500 bg-white shadow-xl shadow-teal-950/10 ring-1 ring-teal-500/30"
+                    : "border-slate-200 bg-white shadow-xs hover:shadow-lg",
+                )}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xl font-semibold text-slate-950">{t(plan.name)}</h3>
+                    {plan.recommended && plan.badge && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-800">
+                        <Sparkles className="size-3" /> {t(plan.badge)}
+                      </span>
+                    )}
                   </div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
+                  <p className="mt-2 text-sm text-slate-600">{t(plan.desc)}</p>
+
+                  <div className="mt-6 flex items-baseline gap-1.5">
+                    <span className="mk-display text-4xl text-slate-950">{price}</span>
+                    {!isCustom && <span className="text-sm text-slate-500">/mo</span>}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">{t(plan.annualNote)}</p>
+
+                  <ul className="mt-7 space-y-3 border-t border-slate-100 pt-6">
+                    {plan.features.map((feat) => (
+                      <li key={feat.en} className="flex items-start gap-2.5 text-sm text-slate-700">
+                        <Check className="mt-0.5 size-4 shrink-0 text-teal-600" />
+                        <span>{t(feat)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-8">
+                  <Link
+                    href="/demo"
+                    className={cn(
+                      "mk-btn-pill h-12 w-full text-sm",
+                      plan.recommended
+                        ? "mk-btn-emerald"
+                        : "border border-slate-300 bg-white text-slate-900 hover:bg-slate-50",
+                    )}
+                  >
+                    {t(plan.cta)}
+                  </Link>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
+      </Container>
+    </section>
+  );
+}
+
+export function VideoShowcase() {
+  const { t } = useLang();
+
+  return (
+    <section id="product-film" className="border-y border-slate-200/70 bg-white py-12 md:py-16">
+      <Container>
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-800">
+            <Play className="size-3.5 fill-current text-teal-600" />
+            {t(videoShowcaseData.badge)}
+          </span>
+          <h2 className="mk-title mt-4 text-3xl text-slate-950 sm:text-5xl">{t(videoShowcaseData.title)}</h2>
+          <p className="mt-3 text-base leading-7 text-slate-600 sm:text-lg">{t(videoShowcaseData.subtitle)}</p>
+        </Reveal>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.985 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto mt-8 max-w-5xl"
+        >
+          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50/80 p-2.5 shadow-xl shadow-slate-900/5 sm:p-3.5">
+            <div dir="ltr" className="flex items-center justify-between px-3 pb-2.5 pt-1 text-xs text-slate-500">
+              <div className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full bg-rose-400" />
+                <span className="size-2.5 rounded-full bg-amber-400" />
+                <span className="size-2.5 rounded-full bg-teal-500" />
+              </div>
+              <span className="font-semibold text-slate-700">{t(videoShowcaseData.caption)}</span>
+              <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-[10px] font-semibold text-teal-800">
+                HD
+              </span>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-900">
+              <video
+                src="/Clinic_management_software_video%E2%80%A6_04d98117.mp4"
+                controls
+                playsInline
+                preload="metadata"
+                className="aspect-video w-full object-cover"
+              />
+            </div>
+          </div>
+        </motion.div>
       </Container>
     </section>
   );
@@ -595,25 +827,68 @@ export function Security() {
 
 export function Faq() {
   const { t } = useLang();
+  const [open, setOpen] = useState<number | null>(0);
+
   return (
-    <section id="faq" className="scroll-mt-20 border-t border-slate-200/70 bg-[#f5f7f3] py-14 sm:py-20 lg:py-28">
-      <Container className="max-w-3xl">
-        <Reveal>
-          <SectionHeading eyebrow={faqSection.eyebrow} title={faqSection.title} />
+    <section id="faq" className="bg-white py-12 md:py-16">
+      <Container>
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <h2 className="mk-title text-3xl text-slate-950 sm:text-5xl">{t(faqData.title)}</h2>
+          <p className="mt-4 text-base text-slate-600 sm:text-lg">{t(faqData.subtitle)}</p>
         </Reveal>
-        <Reveal delay={0.05} className="mt-9 sm:mt-12">
-          <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-6 shadow-sm sm:px-8">
-            {faqSection.items.map((item) => (
-              <details key={item.q.en} className="group py-6 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-start text-[15px] font-semibold text-slate-900 outline-none focus-visible:text-emerald-600 sm:text-base">
-                  {t(item.q)}
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-slate-50 text-slate-400 ring-1 ring-slate-200 transition-colors group-open:bg-emerald-50 group-open:text-emerald-600 group-open:ring-emerald-100">
-                    <Plus className="size-4 transition-transform duration-200 group-open:rotate-45" />
+
+        <div className="mx-auto mt-8 max-w-3xl divide-y divide-slate-200 border-y border-slate-200">
+          {faqData.items.map((item, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={item.q.en}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(isOpen ? null : i)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-center justify-between gap-4 py-5 text-start"
+                >
+                  <span className="text-base font-semibold text-slate-950 sm:text-lg">{t(item.q)}</span>
+                  <span
+                    className={cn(
+                      "grid size-8 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-600 transition-transform duration-200",
+                      isOpen && "rotate-45 border-teal-500 bg-teal-50 text-teal-700",
+                    )}
+                  >
+                    <Plus className="size-4" />
                   </span>
-                </summary>
-                <p className="mt-3 pe-9 text-sm leading-7 text-slate-600 sm:text-[15px]">{t(item.a)}</p>
-              </details>
-            ))}
+                </button>
+                <div
+                  className={cn(
+                    "grid transition-[grid-template-rows] duration-200",
+                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <p className="pb-5 text-sm leading-7 text-slate-600 sm:text-base">{t(item.a)}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+export function FinalCta() {
+  const { t } = useLang();
+
+  return (
+    <section className="bg-white pb-12 md:pb-16">
+      <Container>
+        <Reveal className="mk-dark relative overflow-hidden rounded-[2rem] px-6 py-10 text-center sm:px-12 sm:py-14">
+          <div aria-hidden="true" className="mk-hero-glow-emerald pointer-events-none absolute -inset-12 -z-10 opacity-85" />
+          <h2 className="mk-title mx-auto max-w-2xl text-3xl text-white sm:text-5xl">{t(finalCtaData.title)}</h2>
+          <p className="mx-auto mt-4 max-w-xl text-base text-[#a8b7d0] sm:text-lg">{t(finalCtaData.subtitle)}</p>
+          <div className="mt-8 flex justify-center">
+            <InlineEmailCapture inputId="final-email" source="cta" />
           </div>
         </Reveal>
       </Container>
@@ -621,27 +896,309 @@ export function Faq() {
   );
 }
 
-export function Cta() {
-  const { t } = useLang();
+export function ContactSection() {
+  const { t, lang } = useLang();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [clinic, setClinic] = useState("");
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    function handleOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  function toggleFeature(id: string) {
+    setSelectedFeatures((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+    if (error) setError(null);
+  }
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (selectedFeatures.length === 0) {
+      setError("Please select at least one clinic feature or topic.");
+      return;
+    }
+
+    setError(null);
+    setStatus("sending");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          clinic,
+          features: selectedFeatures,
+          message,
+          language: lang,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        setError(data?.error || "Could not send message. Please try again.");
+        setStatus("idle");
+        return;
+      }
+
+      setStatus("sent");
+      setName("");
+      setEmail("");
+      setClinic("");
+      setSelectedFeatures([]);
+      setMessage("");
+    } catch {
+      setError("Network error. Please try again.");
+      setStatus("idle");
+    }
+  }
+
   return (
-    <section className="bg-white px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-      <Reveal>
-        <div className="mk-cta-bg relative isolate mx-auto max-w-7xl overflow-hidden rounded-[1.5rem] px-5 py-12 text-center sm:px-12 sm:py-16 lg:rounded-[1.75rem] lg:py-20">
-          <div aria-hidden="true" className="mk-grid-bg-dark absolute inset-0 -z-10 opacity-50" />
-          <div aria-hidden="true" className="absolute -end-24 -top-24 -z-10 size-80 rounded-full bg-emerald-400/20 blur-[80px]" />
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-100">
-            <Building2 className="size-3.5" aria-hidden="true" />
-            {t(ctaSection.eyebrow)}
-          </span>
-          <h2 className="mk-heading mx-auto mt-6 max-w-3xl text-3xl !text-white sm:text-5xl sm:leading-[1.1]">{t(ctaSection.title)}</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-emerald-100/80 sm:text-lg">{t(ctaSection.desc)}</p>
-          <div className="mt-8 flex justify-center">
-            <LinkButton href="/demo" variant="light" size="lg" arrow>
-              {t(ctaSection.button)}
-            </LinkButton>
-          </div>
+    <section id="contact" className="mk-canvas py-12 md:py-16">
+      <Container>
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <Reveal className="lg:col-span-5">
+            <h2 className="mk-title text-4xl text-slate-950 sm:text-5xl">{t(contactData.title)}</h2>
+            <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">{t(contactData.subtitle)}</p>
+
+            <div className="mt-8 space-y-5 text-sm">
+              <div className="flex items-start gap-3.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-teal-700 ring-1 ring-slate-200">
+                  <Mail className="size-4" />
+                </span>
+                <div>
+                  <p className="font-semibold text-slate-900">{t(contactData.labels.email)}</p>
+                  <a href={`mailto:${brand.email}`} dir="ltr" className="text-slate-600 hover:text-teal-700">
+                    {brand.email}
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-teal-700 ring-1 ring-slate-200">
+                  <Phone className="size-4" />
+                </span>
+                <div>
+                  <p className="font-semibold text-slate-900">{t(contactData.labels.phone)}</p>
+                  <a href={brand.phoneHref} dir="ltr" className="text-slate-600 hover:text-teal-700">
+                    {brand.phone}
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-teal-700 ring-1 ring-slate-200">
+                  <MapPin className="size-4" />
+                </span>
+                <div>
+                  <p className="font-semibold text-slate-900">{t(contactData.labels.location)}</p>
+                  <p dir="ltr" className="text-slate-600">
+                    {brand.address.join(" ")}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 border-t border-slate-200 pt-6">
+              <Link
+                href="/demo"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 hover:text-teal-800"
+              >
+                {t(contactData.labels.fullDemoLink)}
+                <ArrowRight className="size-4 rtl:rotate-180" />
+              </Link>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.08} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
+            {status === "sent" ? (
+              <div className="py-10 text-center">
+                <span className="mx-auto grid size-12 place-items-center rounded-full bg-teal-100 text-teal-700">
+                  <CheckCircle2 className="size-6" />
+                </span>
+                <h3 className="mt-4 text-xl font-semibold text-slate-950">{t(contactData.labels.successTitle)}</h3>
+                <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">{t(contactData.labels.successDesc)}</p>
+                <button
+                  type="button"
+                  onClick={() => setStatus("idle")}
+                  className="mk-btn-pill mk-btn-emerald mt-6 h-11 px-6 text-sm"
+                >
+                  {t(contactData.labels.sendAnother)}
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={onSubmit} className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium text-slate-700">
+                      {t(contactData.labels.name)} <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder={t(contactData.labels.namePlaceholder)}
+                      className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium text-slate-700">
+                      {t(contactData.labels.workEmail)} <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={t(contactData.labels.emailPlaceholder)}
+                      className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="contact-clinic" className="mb-1.5 block text-sm font-medium text-slate-700">
+                    {t(contactData.labels.clinicName)}
+                  </label>
+                  <input
+                    id="contact-clinic"
+                    type="text"
+                    value={clinic}
+                    onChange={(e) => setClinic(e.target.value)}
+                    placeholder={t(contactData.labels.clinicPlaceholder)}
+                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  />
+                </div>
+
+                <div ref={dropdownRef} className="relative">
+                  <label htmlFor="contact-features-btn" className="mb-1.5 block text-sm font-medium text-slate-700">
+                    {t(contactData.labels.subject)} <span className="text-rose-500">*</span>
+                  </label>
+                  <div
+                    id="contact-features-btn"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setDropdownOpen((o) => !o)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setDropdownOpen((o) => !o);
+                      }
+                    }}
+                    aria-expanded={dropdownOpen}
+                    className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-start text-[15px] text-slate-900 transition-colors hover:bg-white focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  >
+                    <div className="flex flex-1 flex-wrap items-center gap-1.5">
+                      {selectedFeatures.length === 0 ? (
+                        <span className="px-0.5 text-slate-400">{t(contactData.labels.subjectPlaceholder)}</span>
+                      ) : (
+                        selectedFeatures.map((featId) => {
+                          const opt = contactFeatureOptions.find((o) => o.id === featId);
+                          return (
+                            <span
+                              key={featId}
+                              className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800 ring-1 ring-teal-200/80"
+                            >
+                              {opt ? t(opt.label) : featId}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleFeature(featId);
+                                }}
+                                aria-label={`Remove ${featId}`}
+                                className="rounded-full p-0.5 hover:bg-teal-100"
+                              >
+                                <X className="size-3" />
+                              </button>
+                            </span>
+                          );
+                        })
+                      )}
+                    </div>
+                    <ChevronDown className={cn("size-4 shrink-0 text-slate-500 transition-transform", dropdownOpen && "rotate-180")} />
+                  </div>
+
+                  {dropdownOpen && (
+                    <div className="absolute z-30 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
+                      {contactFeatureOptions.map((opt) => {
+                        const checked = selectedFeatures.includes(opt.id);
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => toggleFeature(opt.id)}
+                            className={cn(
+                              "flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-sm transition-colors",
+                              checked ? "bg-teal-50 font-medium text-teal-900" : "text-slate-700 hover:bg-slate-50",
+                            )}
+                          >
+                            <span>{t(opt.label)}</span>
+                            <span
+                              className={cn(
+                                "grid size-4 shrink-0 place-items-center rounded border",
+                                checked
+                                  ? "border-teal-600 bg-teal-600 text-white"
+                                  : "border-slate-300 bg-white",
+                              )}
+                            >
+                              {checked && <Check className="size-3" />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="contact-message" className="mb-1.5 block text-sm font-medium text-slate-700">
+                    {t(contactData.labels.message)} <span className="text-rose-500">*</span>
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    rows={4}
+                    required
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder={t(contactData.labels.messagePlaceholder)}
+                    className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  />
+                </div>
+
+                {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
+
+                <button
+                  type="submit"
+                  disabled={status === "sending"}
+                  className="mk-btn-pill mk-btn-emerald h-12 w-full text-sm disabled:pointer-events-none disabled:opacity-60"
+                >
+                  {status === "sending" && <Loader2 className="size-4 animate-spin" />}
+                  {status === "sending" ? t(contactData.labels.sending) : t(contactData.labels.submit)}
+                </button>
+              </form>
+            )}
+          </Reveal>
         </div>
-      </Reveal>
+      </Container>
     </section>
   );
 }

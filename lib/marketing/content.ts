@@ -52,10 +52,13 @@ export const marketingMeta = {
 
 export const ui = {
   nav: {
+    solutions: l("Solutions", "الحلول"),
     features: l("Features", "المزايا"),
     platform: l("Platform", "المنصة"),
-    howItWorks: l("How it works", "كيف يعمل"),
+    howItWorks: l("Demo", "العرض"),
+    pricing: l("Pricing", "الأسعار"),
     faq: l("FAQ", "الأسئلة الشائعة"),
+    contact: l("Contact", "تواصل معنا"),
     bookDemo: l("Book a demo", "احجز عرضًا"),
     login: l("Log in", "تسجيل الدخول"),
     menu: l("Menu", "القائمة"),

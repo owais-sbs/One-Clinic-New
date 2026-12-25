@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { getCountryCallingCode, isPossiblePhoneNumber, parsePhoneNumber, type CountryCode as Country } from "libphonenumber-js/min";
@@ -42,7 +42,7 @@ const initialValues: Values = {
 };
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-[15px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 aria-[invalid=true]:border-rose-400";
+  "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-[15px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 aria-[invalid=true]:border-rose-400";
 
 function Field({
   id,
@@ -72,6 +72,13 @@ export function DemoRequestForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "sent-unconfirmed">("idle");
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
+
+  useEffect(() => {
+    const emailParam = new URLSearchParams(window.location.search).get("email")?.trim();
+    if (emailParam) {
+      setValues((current) => (current.email ? current : { ...current, email: emailParam }));
+    }
+  }, []);
 
   const set = (key: Exclude<keyof Values, "requirements">) => (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -167,13 +174,13 @@ export function DemoRequestForm() {
   if (status === "sent" || status === "sent-unconfirmed") {
     return (
       <div className="flex flex-col items-center px-4 py-10 text-center" role="status">
-        <span className="grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-100">
+        <span className="grid size-14 place-items-center rounded-full bg-teal-50 text-teal-600 ring-1 ring-inset ring-teal-100">
           <CheckCircle2 className="size-7" aria-hidden="true" />
         </span>
         <h2 className="mk-heading mt-5 text-2xl text-slate-900">{t(df.success.title)}</h2>
         <p className="mt-2 max-w-sm text-[15px] text-slate-600">{t(df.success.desc)}</p>
         {status === "sent" ? (
-          <p className="mt-4 text-sm font-medium text-emerald-700">{t(df.success.emailNote)}</p>
+          <p className="mt-4 text-sm font-medium text-teal-700">{t(df.success.emailNote)}</p>
         ) : (
           <p className="mt-4 max-w-md text-sm leading-6 text-amber-800">
             {t(df.success.emailIssue)}{" "}
@@ -184,7 +191,7 @@ export function DemoRequestForm() {
         )}
         <Link
           href="/"
-          className="mt-7 inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+          className="mt-7 inline-flex h-11 items-center justify-center rounded-xl bg-teal-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
         >
           {t(df.success.back)}
         </Link>
@@ -331,7 +338,7 @@ export function DemoRequestForm() {
                 className={cn(
                   "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors",
                   checked
-                    ? "border-emerald-300 bg-emerald-50 font-medium text-emerald-950"
+                    ? "border-teal-300 bg-teal-50 font-medium text-teal-950"
                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50",
                 )}
               >
@@ -341,7 +348,7 @@ export function DemoRequestForm() {
                   value={option.value}
                   checked={checked}
                   onChange={() => toggleRequirement(option.value)}
-                  className="size-4 shrink-0 accent-emerald-700"
+                  className="size-4 shrink-0 accent-teal-700"
                 />
                 {t(option.label)}
               </label>
@@ -391,7 +398,7 @@ export function DemoRequestForm() {
         <button
           type="submit"
           disabled={status === "sending"}
-          className="group inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-7 text-sm font-semibold text-white shadow-sm shadow-emerald-700/20 transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30 disabled:opacity-70 sm:w-auto"
+          className="group inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-7 text-sm font-semibold text-white shadow-sm shadow-teal-700/20 transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/30 disabled:opacity-70 sm:w-auto"
         >
           {status === "sending" ? (
             <>

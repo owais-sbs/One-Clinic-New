@@ -24,16 +24,16 @@ export function BrandMark({
       aria-hidden="true"
       className={cn("shrink-0", className)}
     >
-      <rect width="32" height="32" rx="9" fill={onDark ? "#ffffff" : "#24684f"} />
+      <rect width="32" height="32" rx="9" fill={onDark ? "#ffffff" : "#0d9488"} />
       <path
         d="M23 10.2a9 9 0 1 0 0 11.6"
-        stroke={onDark ? "#24684f" : "#fff"}
+        stroke={onDark ? "#0d9488" : "#fff"}
         strokeWidth="3.4"
         strokeLinecap="round"
       />
       <path
         d="M16 12.2v7.6M12.2 16h7.6"
-        stroke={onDark ? "#24684f" : "#fff"}
+        stroke={onDark ? "#0d9488" : "#fff"}
         strokeWidth="2.4"
         strokeLinecap="round"
       />
